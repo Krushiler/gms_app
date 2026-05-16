@@ -1,0 +1,6 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'schemas.freezed.dart';
+part 'schemas.g.dart';
+
+part 'schemas/login.dart';
