@@ -10,6 +10,6 @@ class AuthScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (context) => AuthBloc(context.read()), child: AuthWidget());
+    return BlocProvider(create: (context) => AuthBloc(), child: AuthWidget());
   }
 }

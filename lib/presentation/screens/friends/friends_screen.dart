@@ -11,7 +11,7 @@ class FriendsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => FriendsBloc(context.read())..add(FriendsEvent.started()),
+      create: (context) => FriendsBloc()..add(FriendsEvent.started()),
       child: const FriendsWidget(),
     );
   }

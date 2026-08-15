@@ -1,0 +1,79 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// InjectableConfigGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:dio/dio.dart' as _i361;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
+import 'package:get_it/get_it.dart' as _i174;
+import 'package:gms_app/data/api/gms_api.dart' as _i204;
+import 'package:gms_app/data/repositories/auth_repository_impl.dart' as _i41;
+import 'package:gms_app/data/repositories/friends_repository_impl.dart'
+    as _i104;
+import 'package:gms_app/data/repositories/location_repository_impl.dart'
+    as _i870;
+import 'package:gms_app/data/storage/auth_storage.dart' as _i350;
+import 'package:gms_app/di/modules/api_module.dart' as _i546;
+import 'package:gms_app/di/modules/storage_module.dart' as _i874;
+import 'package:gms_app/domain/repositories/auth_repository.dart' as _i133;
+import 'package:gms_app/domain/repositories/friends_repository.dart' as _i437;
+import 'package:gms_app/domain/repositories/location_repository.dart' as _i928;
+import 'package:gms_app/domain/use_cases/logout_use_case.dart' as _i714;
+import 'package:gms_app/presentation/navigation/guards/auth_guard.dart'
+    as _i852;
+import 'package:gms_app/presentation/navigation/navigation_state_updater.dart'
+    as _i884;
+import 'package:injectable/injectable.dart' as _i526;
+
+extension GetItInjectableX on _i174.GetIt {
+  // initializes the registration of main-scope dependencies inside of GetIt
+  Future<_i174.GetIt> init({
+    String? environment,
+    _i526.EnvironmentFilter? environmentFilter,
+  }) async {
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final storageModule = _$StorageModule();
+    final apiModule = _$ApiModule();
+    gh.singleton<_i558.FlutterSecureStorage>(
+      () => storageModule.secureStorage(),
+    );
+    await gh.singletonAsync<_i350.AuthStorage>(() {
+      final i = _i350.AuthStorage(
+        secureStorage: gh<_i558.FlutterSecureStorage>(),
+      );
+      return i.preInit().then((_) => i);
+    }, preResolve: true);
+    gh.singleton<_i852.AuthGuard>(
+      () => _i852.AuthGuard(gh<_i350.AuthStorage>()),
+    );
+    gh.singleton<_i884.NavigationStateUpdater>(
+      () => _i884.NavigationStateUpdater(gh<_i350.AuthStorage>()),
+    );
+    gh.singleton<_i361.Dio>(() => apiModule.dio(gh<_i350.AuthStorage>()));
+    gh.singleton<_i204.GmsApi>(() => apiModule.gmsApi(gh<_i361.Dio>()));
+    gh.lazySingleton<_i928.LocationRepository>(
+      () => _i870.LocationRepositoryImpl(gh<_i204.GmsApi>()),
+    );
+    gh.lazySingleton<_i437.FriendsRepository>(
+      () => _i104.FriendsRepositoryImpl(gh<_i204.GmsApi>()),
+    );
+    gh.lazySingleton<_i133.AuthRepository>(
+      () =>
+          _i41.AuthRepositoryImpl(gh<_i204.GmsApi>(), gh<_i350.AuthStorage>()),
+    );
+    gh.factory<_i714.LogoutUseCase>(
+      () => _i714.LogoutUseCase(gh<_i133.AuthRepository>()),
+    );
+    return this;
+  }
+}
+
+class _$StorageModule extends _i874.StorageModule {}
+
+class _$ApiModule extends _i546.ApiModule {}

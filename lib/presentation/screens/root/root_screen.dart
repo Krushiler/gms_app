@@ -10,7 +10,7 @@ class RootScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => LocationSyncBloc(context.read()))],
+      providers: [BlocProvider(create: (context) => LocationSyncBloc())],
       child: AutoRouter(),
     );
   }

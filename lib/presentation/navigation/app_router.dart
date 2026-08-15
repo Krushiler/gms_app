@@ -1,14 +1,10 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:gms_app/data/storage/auth_storage.dart';
+import 'package:gms_app/di/di.dart';
 import 'package:gms_app/presentation/navigation/app_router.gr.dart';
 import 'package:gms_app/presentation/navigation/guards/auth_guard.dart';
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
-  final AuthStorage _authStorage;
-
-  AppRouter(this._authStorage);
-
   @override
   List<AutoRoute> get routes => [
     AutoRoute(page: AuthRoute.page),
@@ -19,7 +15,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           initial: true,
           page: HomeRoute.page,
-          guards: [AuthGuard(_authStorage)],
+          guards: [getIt.get<AuthGuard>()],
           children: [
             AutoRoute(page: MapRoute.page, initial: true),
             AutoRoute(page: FriendsRoute.page),

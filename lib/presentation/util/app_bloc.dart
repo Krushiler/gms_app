@@ -1,12 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gms_app/di/di.dart';
 
-mixin SubscriptionBloc<S, E> on Bloc<S, E> {
+mixin AppBloc<S> on BlocBase<S> {
+  T inject<T extends Object>() => getIt.get<T>();
+
   final List<StreamSubscription> _subscriptions = [];
 
-  StreamSubscription subscribe<T>(Stream<T> stream, void Function(T) onData) {
-    final subscription = stream.listen(onData);
+  StreamSubscription<T> subscribe<T>(
+    Stream<T> stream,
+    void Function(T) onData, {
+    void Function(Object, StackTrace)? onError,
+  }) {
+    final subscription = stream.listen(onData, onError: onError);
     _subscriptions.add(subscription);
     return subscription;
   }
@@ -17,9 +24,9 @@ mixin SubscriptionBloc<S, E> on Bloc<S, E> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     for (final subscription in _subscriptions) {
-      subscription.cancel();
+      await subscription.cancel();
     }
     return super.close();
   }

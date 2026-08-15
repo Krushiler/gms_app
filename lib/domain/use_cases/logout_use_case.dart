@@ -1,5 +1,7 @@
 import 'package:gms_app/domain/repositories/auth_repository.dart';
+import 'package:injectable/injectable.dart';
 
+@injectable
 class LogoutUseCase {
   final AuthRepository _authRepository;
 

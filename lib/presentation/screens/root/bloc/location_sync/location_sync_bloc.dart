@@ -2,16 +2,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/location_repository.dart';
-import 'package:gms_app/presentation/util/subscription_bloc.dart';
+import 'package:gms_app/presentation/util/app_bloc.dart';
 
 part 'location_sync_event.dart';
 part 'location_sync_state.dart';
 part 'location_sync_bloc.freezed.dart';
 
-class LocationSyncBloc extends Bloc<LocationSyncEvent, LocationSyncState> with SubscriptionBloc {
-  final LocationRepository _locationRepository;
+class LocationSyncBloc extends Bloc<LocationSyncEvent, LocationSyncState> with AppBloc {
+  late final LocationRepository _locationRepository = inject();
 
-  LocationSyncBloc(this._locationRepository) : super(const LocationSyncState()) {
+  LocationSyncBloc() : super(const LocationSyncState()) {
     on<_SyncRequested>((event, emit) async {
       if (state.isSyncing) return;
       subscribe(_locationRepository.getLocationStream(), (location) {

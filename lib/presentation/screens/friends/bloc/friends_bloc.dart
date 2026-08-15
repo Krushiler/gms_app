@@ -2,15 +2,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';
+import 'package:gms_app/presentation/util/app_bloc.dart';
 
 part 'friends_event.dart';
 part 'friends_state.dart';
 part 'friends_bloc.freezed.dart';
 
-class FriendsBloc extends Bloc<FriendsEvent, FriendsState> {
-  final FriendsRepository _friendsRepository;
+class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
+  late final FriendsRepository _friendsRepository = inject();
 
-  FriendsBloc(this._friendsRepository) : super(const FriendsState()) {
+  FriendsBloc() : super(const FriendsState()) {
     on<_Started>((event, emit) {
       add(FriendsEvent.friendsRequested());
       add(FriendsEvent.incomingFriendsRequested());

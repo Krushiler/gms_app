@@ -10,6 +10,6 @@ class MapScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (context) => MapBloc(context.read())..add(MapEvent.started()), child: MapWidget());
+    return BlocProvider(create: (context) => MapBloc()..add(MapEvent.started()), child: MapWidget());
   }
 }

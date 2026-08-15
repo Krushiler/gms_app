@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:gms_app/di/di.dart';
 import 'package:gms_app/domain/use_cases/logout_use_case.dart';
-import 'package:provider/provider.dart';
 
 @RoutePage()
 class ProfileScreen extends StatelessWidget {
@@ -16,7 +16,7 @@ class ProfileScreen extends StatelessWidget {
           Text('Profile'),
           ElevatedButton(
             onPressed: () {
-              context.read<LogoutUseCase>().call();
+              getIt<LogoutUseCase>().call();
             },
             child: const Text('Logout'),
           ),
