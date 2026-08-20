@@ -6,13 +6,16 @@ import 'package:injectable/injectable.dart';
 class NavigationStateUpdater extends ChangeNotifier {
   final AuthStorage _authStorage;
 
-  NavigationStateUpdater(this._authStorage) {
-    _authStorage.stream.listen((value) {
-      update();
-    });
-  }
+  bool isAuthenticated = false;
 
-  void update() {
-    notifyListeners();
+  NavigationStateUpdater(this._authStorage) {
+    isAuthenticated = _authStorage.value != null;
+    _authStorage.stream.listen((value) {
+      final oldValue = isAuthenticated;
+      isAuthenticated = value != null;
+      if (oldValue != isAuthenticated) {
+        notifyListeners();
+      }
+    });
   }
 }

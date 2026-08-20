@@ -23,6 +23,7 @@ class _AppState extends State<App> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      title: 'GMS',
       routerConfig: _appRouter.config(reevaluateListenable: getIt<NavigationStateUpdater>()),
       theme: AppTheme.light,
       debugShowCheckedModeBanner: false,

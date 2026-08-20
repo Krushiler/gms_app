@@ -1,0 +1,6 @@
+---
+alwaysApply: true
+---
+
+
+Never run build_runner by yourself. build_runner is handled by developer

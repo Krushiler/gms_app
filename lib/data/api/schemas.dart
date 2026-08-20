@@ -4,3 +4,4 @@ part 'schemas.freezed.dart';
 part 'schemas.g.dart';
 
 part 'schemas/login.dart';
+part 'schemas/friend_request.dart';

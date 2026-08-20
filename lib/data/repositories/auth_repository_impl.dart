@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:gms_app/data/api/gms_api.dart';
 import 'package:gms_app/data/api/schemas.dart';
 import 'package:gms_app/data/storage/auth_storage.dart';
+import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/auth_repository.dart';
 import 'package:injectable/injectable.dart';
 
@@ -20,5 +24,29 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout() async {
     await _authStorage.clear();
+  }
+
+  @override
+  Future<User> getMe() => _gmsApi.getMe();
+
+  @override
+  Future<User> updateAvatar(Uint8List data, {String? mimeType}) async {
+    final resolvedMime = mimeType ?? 'image/jpeg';
+    final file = MultipartFile.fromBytes(
+      data,
+      filename: 'avatar${_extensionFor(resolvedMime)}',
+      contentType: DioMediaType.parse(resolvedMime),
+    );
+    return _gmsApi.updateAvatar(file);
+  }
+
+  String _extensionFor(String mimeType) {
+    return switch (mimeType.toLowerCase()) {
+      'image/png' => '.png',
+      'image/webp' => '.webp',
+      'image/gif' => '.gif',
+      'image/jpg' || 'image/jpeg' => '.jpg',
+      _ => '.jpg',
+    };
   }
 }

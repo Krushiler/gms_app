@@ -4,6 +4,7 @@ part 'models.freezed.dart';
 part 'models.g.dart';
 
 part 'models/friend_location.dart';
+part 'models/friendship.dart';
 part 'models/location.dart';
 part 'models/user.dart';
 part 'models/data_state.dart';

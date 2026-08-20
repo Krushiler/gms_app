@@ -19,6 +19,8 @@ import 'package:gms_app/data/repositories/friends_repository_impl.dart'
 import 'package:gms_app/data/repositories/location_repository_impl.dart'
     as _i870;
 import 'package:gms_app/data/storage/auth_storage.dart' as _i350;
+import 'package:gms_app/data/ws/ws_api.dart' as _i768;
+import 'package:gms_app/data/ws/ws_client.dart' as _i180;
 import 'package:gms_app/di/modules/api_module.dart' as _i546;
 import 'package:gms_app/di/modules/storage_module.dart' as _i874;
 import 'package:gms_app/domain/repositories/auth_repository.dart' as _i133;
@@ -40,6 +42,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final storageModule = _$StorageModule();
     final apiModule = _$ApiModule();
+    gh.singleton<_i180.WsClient>(() => _i180.WsClient());
     gh.singleton<_i558.FlutterSecureStorage>(
       () => storageModule.secureStorage(),
     );
@@ -49,6 +52,9 @@ extension GetItInjectableX on _i174.GetIt {
       );
       return i.preInit().then((_) => i);
     }, preResolve: true);
+    gh.singleton<_i768.WsApi>(
+      () => _i768.WsApi(gh<_i180.WsClient>(), gh<_i350.AuthStorage>())..init(),
+    );
     gh.singleton<_i852.AuthGuard>(
       () => _i852.AuthGuard(gh<_i350.AuthStorage>()),
     );

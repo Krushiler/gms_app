@@ -6,5 +6,8 @@ sealed class FriendsState with _$FriendsState {
     @Default(LoadingDataState()) DataState<List<User>> friends,
     @Default(LoadingDataState()) DataState<List<User>> incomingFriends,
     @Default(LoadingDataState()) DataState<List<User>> outgoingFriends,
+    @Default(false) bool isSendingInvite,
+    int? actingOnUserId,
+    String? feedback,
   }) = _FriendsState;
 }

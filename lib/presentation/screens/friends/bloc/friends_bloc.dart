@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gms_app/domain/models.dart';
@@ -23,7 +24,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
         final friends = await _friendsRepository.getFriends();
         emit(state.copyWith(friends: SuccessDataState(friends)));
       } catch (e) {
-        emit(state.copyWith(friends: ErrorDataState(e.toString())));
+        emit(state.copyWith(friends: ErrorDataState(_errorMessage(e))));
       }
     });
     on<_IncomingFriendsRequested>((event, emit) async {
@@ -32,7 +33,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
         final friends = await _friendsRepository.getIncomingFriends();
         emit(state.copyWith(incomingFriends: SuccessDataState(friends)));
       } catch (e) {
-        emit(state.copyWith(incomingFriends: ErrorDataState(e.toString())));
+        emit(state.copyWith(incomingFriends: ErrorDataState(_errorMessage(e))));
       }
     });
     on<_OutgoingFriendsRequested>((event, emit) async {
@@ -41,8 +42,91 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
         final friends = await _friendsRepository.getOutgoingFriends();
         emit(state.copyWith(outgoingFriends: SuccessDataState(friends)));
       } catch (e) {
-        emit(state.copyWith(outgoingFriends: ErrorDataState(e.toString())));
+        emit(state.copyWith(outgoingFriends: ErrorDataState(_errorMessage(e))));
       }
     });
+    on<_FriendRequestSent>((event, emit) async {
+      emit(state.copyWith(isSendingInvite: true, feedback: null));
+      try {
+        await _friendsRepository.sendFriendRequest(event.friendLogin);
+        emit(state.copyWith(isSendingInvite: false, feedback: 'Friend request sent'));
+        add(FriendsEvent.outgoingFriendsRequested());
+      } catch (e) {
+        emit(state.copyWith(isSendingInvite: false, feedback: _errorMessage(e)));
+      }
+    });
+    on<_FriendRequestAccepted>((event, emit) async {
+      emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
+      try {
+        await _friendsRepository.acceptFriendRequest(event.userId);
+        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request accepted'));
+        add(FriendsEvent.friendsRequested());
+        add(FriendsEvent.incomingFriendsRequested());
+      } catch (e) {
+        emit(state.copyWith(actingOnUserId: null, feedback: _errorMessage(e)));
+      }
+    });
+    on<_FriendRequestRejected>((event, emit) async {
+      emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
+      try {
+        await _friendsRepository.rejectFriendRequest(event.userId);
+        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request declined'));
+        add(FriendsEvent.incomingFriendsRequested());
+      } catch (e) {
+        emit(state.copyWith(actingOnUserId: null, feedback: _errorMessage(e)));
+      }
+    });
+    on<_FriendRequestCancelled>((event, emit) async {
+      emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
+      try {
+        await _friendsRepository.cancelFriendRequest(event.userId);
+        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request cancelled'));
+        add(FriendsEvent.outgoingFriendsRequested());
+      } catch (e) {
+        emit(state.copyWith(actingOnUserId: null, feedback: _errorMessage(e)));
+      }
+    });
+    on<_LocationSharingToggled>((event, emit) async {
+      emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
+      final previousFriends = state.friends;
+      if (previousFriends is SuccessDataState<List<User>>) {
+        emit(
+          state.copyWith(
+            friends: SuccessDataState([
+              for (final friend in previousFriends.data)
+                if (friend.id == event.userId) friend.copyWith(locationShared: event.share) else friend,
+            ]),
+          ),
+        );
+      }
+      try {
+        if (event.share) {
+          await _friendsRepository.shareLocation(event.userId);
+        } else {
+          await _friendsRepository.unshareLocation(event.userId);
+        }
+        emit(
+          state.copyWith(
+            actingOnUserId: null,
+            feedback: event.share ? 'Location shared' : 'Location sharing stopped',
+          ),
+        );
+      } catch (e) {
+        emit(state.copyWith(actingOnUserId: null, friends: previousFriends, feedback: _errorMessage(e)));
+      }
+    });
+    on<_FeedbackCleared>((event, emit) {
+      emit(state.copyWith(feedback: null));
+    });
+  }
+
+  String _errorMessage(Object error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['detail'] is String) {
+        return data['detail'] as String;
+      }
+    }
+    return error.toString();
   }
 }

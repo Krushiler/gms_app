@@ -1,6 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:gms_app/presentation/theme/app_colors.dart';
+import 'package:gms_app/presentation/widgets/gradient_button.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class LocationPermissionWatcher extends StatefulWidget {
@@ -81,23 +84,46 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
         if (isRejected)
           Positioned.fill(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Center(
-                child: Dialog(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 16,
-                      children: [
-                        Text('Для работы приложения необходимо разрешить доступ к местоположению'),
-                        ElevatedButton(
-                          onPressed: () {
-                            openAppSettings();
-                          },
-                          child: Text('Перейти в настройки'),
-                        ),
-                      ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(Icons.location_on_rounded, color: Colors.white, size: 28),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Location needed',
+                            style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Allow location access so friends can find you and you can see them on the map.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted, height: 1.5),
+                          ),
+                          const SizedBox(height: 20),
+                          GradientButton(
+                            label: 'Open Settings',
+                            icon: Icons.settings_rounded,
+                            onPressed: openAppSettings,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

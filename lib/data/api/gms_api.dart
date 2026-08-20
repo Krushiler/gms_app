@@ -12,6 +12,13 @@ abstract interface class GmsApi {
   @POST('/login')
   Future<LoginResponse> login(@Body() LoginRequest request);
 
+  @GET('/users/me')
+  Future<User> getMe();
+
+  @PUT('/users/me/avatar')
+  @MultiPart()
+  Future<User> updateAvatar(@Part(name: 'file') MultipartFile file);
+
   @POST('/users/location')
   Future<void> syncLocation(@Body() Location request);
 
@@ -22,8 +29,26 @@ abstract interface class GmsApi {
   Future<List<User>> getFriends();
 
   @GET('/users/friends/incoming')
-  Future<List<User>> getIncomingFriends();
+  Future<List<Friendship>> getIncomingFriendRequests();
 
   @GET('/users/friends/outgoing')
-  Future<List<User>> getOutgoingFriends();
+  Future<List<Friendship>> getOutgoingFriendRequests();
+
+  @POST('/users/friend-request')
+  Future<Friendship> sendFriendRequest(@Body() FriendRequestCreate request);
+
+  @POST('/users/{userId}/accept-friend')
+  Future<Friendship> acceptFriendRequest(@Path('userId') int userId);
+
+  @POST('/users/{userId}/reject-friend')
+  Future<void> rejectFriendRequest(@Path('userId') int userId);
+
+  @POST('/users/{userId}/cancel-friend-request')
+  Future<void> cancelFriendRequest(@Path('userId') int userId);
+
+  @POST('/users/{userId}/share-location')
+  Future<void> shareLocation(@Path('userId') int userId);
+
+  @POST('/users/{userId}/unshare-location')
+  Future<void> unshareLocation(@Path('userId') int userId);
 }

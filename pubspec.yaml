@@ -29,6 +29,9 @@ dependencies:
   web_socket_channel: ^3.0.3
   injectable: ^3.0.0
   get_it: ^9.2.1
+  google_fonts: ^8.2.1
+  image_picker: ^1.2.0
+  image_picker_for_web: ^3.1.1
 
 dev_dependencies:
   flutter_test:

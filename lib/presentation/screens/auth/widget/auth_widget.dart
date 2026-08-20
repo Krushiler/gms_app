@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/presentation/navigation/app_router.gr.dart';
 import 'package:gms_app/presentation/screens/auth/bloc/bloc/auth_bloc.dart';
+import 'package:gms_app/presentation/theme/app_colors.dart';
+import 'package:gms_app/presentation/widgets/gradient_button.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+enum _AuthMode { login, signup, forgot }
 
 class AuthWidget extends StatefulWidget {
   const AuthWidget({super.key});
@@ -14,14 +19,34 @@ class AuthWidget extends StatefulWidget {
 class _AuthWidgetState extends State<AuthWidget> {
   final loginController = TextEditingController();
   final passwordController = TextEditingController();
+  final nameController = TextEditingController();
 
   bool isPasswordVisible = false;
+  _AuthMode mode = _AuthMode.login;
+  bool resetSent = false;
 
   @override
   void dispose() {
     loginController.dispose();
     passwordController.dispose();
+    nameController.dispose();
     super.dispose();
+  }
+
+  String get _title => switch (mode) {
+    _AuthMode.login => 'Welcome back',
+    _AuthMode.signup => 'Create account',
+    _AuthMode.forgot => 'Reset password',
+  };
+
+  String get _subtitle => switch (mode) {
+    _AuthMode.login => 'Stay close to the people you love',
+    _AuthMode.signup => 'Share your location with friends',
+    _AuthMode.forgot => "We'll send you a reset link",
+  };
+
+  void _showComingSoon() {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon')));
   }
 
   @override
@@ -47,66 +72,228 @@ class _AuthWidgetState extends State<AuthWidget> {
       ],
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) => Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    SizedBox(height: 128 + MediaQuery.of(context).padding.top),
-                    Center(
-                      child: SizedBox(
-                        width: 300,
-                        child: TextField(
-                          controller: loginController,
-                          decoration: const InputDecoration(labelText: 'Логин'),
+          body: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: AppColors.loginGradient,
+              ),
+            ),
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical,
+                  ),
+                  child: Column(
+                    children: [
+                      if (mode != _AuthMode.login)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => setState(() {
+                              mode = _AuthMode.login;
+                              resetSent = false;
+                            }),
+                            icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                            label: Text('Back', style: GoogleFonts.dmSans(fontWeight: FontWeight.w500, fontSize: 15)),
+                            style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
+                          ),
+                        )
+                      else
+                        const SizedBox(height: 48),
+                      const SizedBox(height: 24),
+                      _Logo(),
+                      const SizedBox(height: 18),
+                      Text(_title, style: Theme.of(context).textTheme.displaySmall, textAlign: TextAlign.center),
+                      const SizedBox(height: 8),
+                      Text(_subtitle, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+                      const SizedBox(height: 32),
+                      if (mode == _AuthMode.signup)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: TextField(
+                            controller: nameController,
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(hintText: 'Full name'),
+                          ),
                         ),
-                      ),
-                    ),
-                    SizedBox(height: 24),
-                    Center(
-                      child: SizedBox(
-                        width: 300,
-                        child: TextField(
-                          controller: passwordController,
-                          decoration: InputDecoration(
-                            labelText: 'Пароль',
-                            suffixIcon: IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  isPasswordVisible = !isPasswordVisible;
-                                });
-                              },
-                              icon: Icon(isPasswordVisible ? Icons.visibility : Icons.visibility_off),
+                      if (mode != _AuthMode.forgot || !resetSent) ...[
+                        TextField(
+                          controller: loginController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: mode == _AuthMode.forgot ? TextInputAction.done : TextInputAction.next,
+                          decoration: const InputDecoration(hintText: 'Email or phone number'),
+                        ),
+                        if (mode != _AuthMode.forgot) ...[
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: passwordController,
+                            obscureText: !isPasswordVisible,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _submit(state),
+                            decoration: InputDecoration(
+                              hintText: 'Password',
+                              suffixIcon: IconButton(
+                                onPressed: () => setState(() => isPasswordVisible = !isPasswordVisible),
+                                icon: Icon(
+                                  isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                  color: AppColors.slate400,
+                                  size: 20,
+                                ),
+                              ),
                             ),
                           ),
-                          obscureText: !isPasswordVisible,
+                        ],
+                        if (mode == _AuthMode.login)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () => setState(() => mode = _AuthMode.forgot),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              child: Text(
+                                'Forgot password?',
+                                style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          )
+                        else
+                          const SizedBox(height: 18),
+                        GradientButton(
+                          label: switch (mode) {
+                            _AuthMode.login => 'Sign In',
+                            _AuthMode.signup => 'Create Account',
+                            _AuthMode.forgot => 'Send Reset Link',
+                          },
+                          loading: state.isLoading,
+                          onPressed: () => _submit(state),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(16) + EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-                  child: Center(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        context.read<AuthBloc>().add(
-                          AuthEvent.loginRequested(loginController.text, passwordController.text),
-                        );
-                      },
-                      child: const Text('Войти'),
-                    ),
+                      ] else
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Column(
+                            children: [
+                              const Text('📬', style: TextStyle(fontSize: 48)),
+                              const SizedBox(height: 16),
+                              Text('Check your inbox', style: Theme.of(context).textTheme.headlineSmall),
+                              const SizedBox(height: 8),
+                              Text(
+                                'We sent a password reset link to ${loginController.text}',
+                                style: Theme.of(context).textTheme.bodyMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submit(AuthState state) {
+    if (state.isLoading) return;
+    if (mode == _AuthMode.forgot) {
+      setState(() => resetSent = true);
+      return;
+    }
+    if (mode == _AuthMode.signup) {
+      _showComingSoon();
+      return;
+    }
+    context.read<AuthBloc>().add(AuthEvent.loginRequested(loginController.text, passwordController.text));
+  }
+}
+
+class _Logo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 32, offset: const Offset(0, 12)),
+        ],
+      ),
+      child: const Icon(Icons.location_on_rounded, color: Colors.white, size: 34),
+    );
+  }
+}
+
+class _SocialButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _SocialButton({required this.label, required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border, width: 1.5),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          height: 50,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 22, color: AppColors.text),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.text),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SwitchLine extends StatelessWidget {
+  final String prompt;
+  final String action;
+  final VoidCallback onTap;
+
+  const _SwitchLine({required this.prompt, required this.action, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(prompt, style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted)),
+        TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            visualDensity: VisualDensity.compact,
+          ),
+          child: Text(action, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600)),
+        ),
+      ],
     );
   }
 }

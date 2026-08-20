@@ -1,0 +1,6 @@
+---
+alwaysApply: true
+---
+
+
+Never run dart analyzer by yourself. Dart analyzer stucks
