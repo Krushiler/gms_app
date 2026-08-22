@@ -45,6 +45,7 @@ abstract class SecureStorage<T> {
 
   Future<void> clear() async {
     await _secureStorage.delete(key: key);
+    _stream.add(initialValue);
   }
 
   Future<void> init() async {

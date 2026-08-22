@@ -55,11 +55,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i768.WsApi>(
       () => _i768.WsApi(gh<_i180.WsClient>(), gh<_i350.AuthStorage>())..init(),
     );
-    gh.singleton<_i852.AuthGuard>(
-      () => _i852.AuthGuard(gh<_i350.AuthStorage>()),
-    );
     gh.singleton<_i884.NavigationStateUpdater>(
       () => _i884.NavigationStateUpdater(gh<_i350.AuthStorage>()),
+    );
+    gh.singleton<_i852.AuthGuard>(
+      () => _i852.AuthGuard(gh<_i884.NavigationStateUpdater>()),
     );
     gh.singleton<_i361.Dio>(() => apiModule.dio(gh<_i350.AuthStorage>()));
     gh.singleton<_i204.GmsApi>(() => apiModule.gmsApi(gh<_i361.Dio>()));

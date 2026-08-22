@@ -15,7 +15,7 @@ class WsApi {
 
   WsApi(this._wsClient, this._authStorage);
 
-  static const String wsPath = '/ws';
+  String get wsPath => '/ws?token=${_authStorage.value}';
 
   final PublishSubject<dynamic> _eventSubject = PublishSubject<dynamic>();
 

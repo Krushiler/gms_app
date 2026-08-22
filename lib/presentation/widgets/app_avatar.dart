@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,7 +40,6 @@ class AppAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: showRing ? Border.all(color: ring, width: 2.5) : null,
               boxShadow: [
                 if (showRing && (online == true || live))
                   BoxShadow(color: ring.withValues(alpha: 0.45), blurRadius: 0, spreadRadius: 3)
@@ -47,15 +47,18 @@ class AppAvatar extends StatelessWidget {
                   BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 4, offset: const Offset(0, 1)),
               ],
             ),
-            clipBehavior: Clip.antiAlias,
+            clipBehavior: Clip.hardEdge,
             alignment: Alignment.center,
             child: hasImage
-                ? Image.network(
-                    url,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _Initials(initials: initials, size: size),
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(size / 2),
+                    child: CachedNetworkImage(
+                      imageUrl: url,
+                      width: size,
+                      height: size,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) => _Initials(initials: initials, size: size),
+                    ),
                   )
                 : _Initials(initials: initials, size: size),
           ),
