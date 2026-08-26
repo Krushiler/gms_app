@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:gms_app/data/api/gms_api.dart';
 import 'package:gms_app/data/api/schemas.dart';
 import 'package:gms_app/data/storage/friends_locations_storage.dart';
-import 'package:gms_app/data/ws/events/friend_location_updated_event.dart';
+import 'package:gms_app/data/ws/events/ws_schema.dart';
 import 'package:gms_app/data/ws/ws_api.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';

@@ -12,6 +12,7 @@ import 'package:gms_app/presentation/screens/root/bloc/location_sync/location_sy
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
 import 'package:gms_app/presentation/widgets/app_avatar.dart';
+import 'package:gms_app/presentation/widgets/gradient_button.dart';
 import 'package:gms_app/presentation/widgets/section_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -133,22 +134,37 @@ class _ProfileView extends StatelessWidget {
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user?.displayName ?? 'Loading…',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.text,
+                            child: GestureDetector(
+                              onTap: user == null || state.isUpdatingUsername
+                                  ? null
+                                  : () => _showChangeUsernameSheet(context, user),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          user?.displayName ?? 'Loading…',
+                                          style: GoogleFonts.dmSans(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.text,
+                                          ),
+                                        ),
+                                      ),
+                                      if (user != null) ...[
+                                        const SizedBox(width: 6),
+                                        const Icon(Icons.edit_rounded, size: 16, color: AppColors.muted),
+                                      ],
+                                    ],
                                   ),
-                                ),
-                                Text(
-                                  user != null ? '@${user.login.isNotEmpty ? user.login : user.username}' : '',
-                                  style: GoogleFonts.inter(fontSize: 13, color: AppColors.muted),
-                                ),
-                              ],
+                                  Text(
+                                    user != null ? '@${user.login.isNotEmpty ? user.login : user.username}' : '',
+                                    style: GoogleFonts.inter(fontSize: 13, color: AppColors.muted),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -204,6 +220,19 @@ class _ProfileView extends StatelessWidget {
               child: Column(
                 children: [
                   MenuRow(
+                    icon: Icons.badge_outlined,
+                    label: 'Change username',
+                    onTap: () {
+                      final user = switch (context.read<ProfileBloc>().state.user) {
+                        SuccessDataState<User>(:final data) => data,
+                        _ => null,
+                      };
+                      if (user == null) return;
+                      _showChangeUsernameSheet(context, user);
+                    },
+                  ),
+                  const HairlineDivider(),
+                  MenuRow(
                     icon: Icons.notifications_none_rounded,
                     label: 'Notifications',
                     onTap: () => _comingSoon(context),
@@ -236,6 +265,19 @@ class _ProfileView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showChangeUsernameSheet(BuildContext context, User user) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => BlocProvider.value(
+        value: context.read<ProfileBloc>(),
+        child: _ChangeUsernameSheet(initialUsername: user.username.isNotEmpty ? user.username : user.displayName),
       ),
     );
   }
@@ -289,5 +331,90 @@ class _ProfileView extends StatelessWidget {
 
   void _comingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon')));
+  }
+}
+
+class _ChangeUsernameSheet extends StatefulWidget {
+  final String initialUsername;
+
+  const _ChangeUsernameSheet({required this.initialUsername});
+
+  @override
+  State<_ChangeUsernameSheet> createState() => _ChangeUsernameSheetState();
+}
+
+class _ChangeUsernameSheetState extends State<_ChangeUsernameSheet> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initialUsername);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final username = _controller.text.trim();
+    if (username.isEmpty) return;
+    if (username == widget.initialUsername.trim()) {
+      Navigator.of(context).pop();
+      return;
+    }
+    context.read<ProfileBloc>().add(ProfileUsernameUpdateRequested(username));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return BlocBuilder<ProfileBloc, ProfileState>(
+      builder: (context, state) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(24, 12, 24, bottomInset + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: AppColors.slate300, borderRadius: BorderRadius.circular(999)),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Change username',
+                style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.text),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'This is the name friends see on the map.',
+                style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _save(),
+                style: GoogleFonts.inter(fontSize: 14, color: AppColors.text),
+                decoration: const InputDecoration(
+                  hintText: 'Username',
+                  prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.slate400, size: 20),
+                ),
+              ),
+              const SizedBox(height: 20),
+              GradientButton(
+                label: 'Save',
+                loading: state.isUpdatingUsername,
+                onPressed: _save,
+                icon: Icons.check_rounded,
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

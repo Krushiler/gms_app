@@ -15,6 +15,12 @@ final class ProfileAvatarUpdateRequested extends ProfileEvent {
   const ProfileAvatarUpdateRequested(this.data, {this.mimeType});
 }
 
+final class ProfileUsernameUpdateRequested extends ProfileEvent {
+  final String username;
+
+  const ProfileUsernameUpdateRequested(this.username);
+}
+
 final class ProfileFeedbackCleared extends ProfileEvent {
   const ProfileFeedbackCleared();
 }

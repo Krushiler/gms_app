@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'friend_location_updated_event.freezed.dart';
-part 'friend_location_updated_event.g.dart';
+part 'ws_schema.freezed.dart';
+part 'ws_schema.g.dart';
 
 @freezed
 abstract class FriendLocationUpdatedEvent with _$FriendLocationUpdatedEvent {

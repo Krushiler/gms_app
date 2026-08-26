@@ -1,4 +1,4 @@
-import 'package:gms_app/data/ws/events/friend_location_updated_event.dart';
+import 'package:gms_app/data/ws/events/ws_schema.dart';
 
 class WsEventMapper {
   const WsEventMapper._();

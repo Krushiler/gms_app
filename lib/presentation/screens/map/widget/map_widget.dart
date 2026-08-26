@@ -123,12 +123,14 @@ class _MapWidgetState extends State<MapWidget> {
                         for (final friend in state.friendLocations)
                           map.Marker(
                             point: LatLng(friend.latitude, friend.longitude),
-                            width: 72,
-                            height: 78,
+                            width: 56,
+                            height: 56,
                             alignment: Alignment.topCenter,
-                            child: GestureDetector(
-                              onTap: () => _openFriendSheet(friend),
-                              child: _FriendPin(friend: friend, selected: selectedFriend?.user.id == friend.user.id),
+                            child: Center(
+                              child: GestureDetector(
+                                onTap: () => _openFriendSheet(friend),
+                                child: _FriendPin(friend: friend, selected: selectedFriend?.user.id == friend.user.id),
+                              ),
                             ),
                           ),
                       ],
@@ -204,47 +206,26 @@ class _FriendPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = friend.user;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedScale(
-          scale: selected ? 1.12 : 1,
-          duration: const Duration(milliseconds: 150),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: selected ? 0.3 : 0.22),
-                  blurRadius: selected ? 16 : 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+    return AnimatedScale(
+      scale: selected ? 1.12 : 1,
+      duration: const Duration(milliseconds: 150),
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: selected ? 0.3 : 0.22),
+              blurRadius: selected ? 16 : 10,
+              offset: const Offset(0, 3),
             ),
-            alignment: Alignment.center,
-            child: AppAvatar(initials: user.initials, color: user.avatarColor, imageUrl: user.avatarUrl, size: 44),
-          ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 1)),
-            ],
-          ),
-          child: Text(
-            user.displayName.split(RegExp(r'[\s._-]')).first,
-            style: GoogleFonts.dmSans(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.text),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+        alignment: Alignment.center,
+        child: AppAvatar(initials: user.initials, color: user.avatarColor, imageUrl: user.avatarUrl, size: 44),
+      ),
     );
   }
 }

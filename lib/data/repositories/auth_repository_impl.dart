@@ -30,6 +30,11 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<User> getMe() => _gmsApi.getMe();
 
   @override
+  Future<User> updateUsername(String username) {
+    return _gmsApi.updateUsername(UsernameUpdate(username: username));
+  }
+
+  @override
   Future<User> updateAvatar(Uint8List data, {String? mimeType}) async {
     final resolvedMime = mimeType ?? 'image/jpeg';
     final file = MultipartFile.fromBytes(

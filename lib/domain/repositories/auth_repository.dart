@@ -9,5 +9,7 @@ abstract interface class AuthRepository {
 
   Future<User> getMe();
 
+  Future<User> updateUsername(String username);
+
   Future<User> updateAvatar(Uint8List data, {String? mimeType});
 }

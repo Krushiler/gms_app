@@ -15,6 +15,9 @@ abstract interface class GmsApi {
   @GET('/users/me')
   Future<User> getMe();
 
+  @PATCH('/users/me')
+  Future<User> updateUsername(@Body() UsernameUpdate request);
+
   @PUT('/users/me/avatar')
   @MultiPart()
   Future<User> updateAvatar(@Part(name: 'file') MultipartFile file);
