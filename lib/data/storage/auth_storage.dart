@@ -1,4 +1,4 @@
-import 'package:gms_app/data/storage/secure_storage.dart';
+import 'package:gms_app/data/storage/base/secure_storage.dart';
 import 'package:injectable/injectable.dart';
 
 @singleton

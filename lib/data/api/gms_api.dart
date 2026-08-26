@@ -25,6 +25,9 @@ abstract interface class GmsApi {
   @GET('/users/friends/locations')
   Future<List<FriendLocation>> getFriendLocations();
 
+  @GET('/users/friends/locations/{userId}')
+  Future<FriendLocation> getFriendLocation(@Path('userId') int userId);
+
   @GET('/users/friends')
   Future<List<User>> getFriends();
 

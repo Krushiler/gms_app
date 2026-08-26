@@ -214,7 +214,6 @@ class _FriendPin extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: user.avatarColor,
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: [
@@ -226,10 +225,7 @@ class _FriendPin extends StatelessWidget {
               ],
             ),
             alignment: Alignment.center,
-            child: Text(
-              user.initials,
-              style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
-            ),
+            child: AppAvatar(initials: user.initials, color: user.avatarColor, imageUrl: user.avatarUrl, size: 44),
           ),
         ),
         const SizedBox(height: 4),

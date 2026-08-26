@@ -1,14 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:gms_app/data/api/gms_api.dart';
 import 'package:gms_app/data/api/schemas.dart';
+import 'package:gms_app/data/storage/friends_locations_storage.dart';
+import 'package:gms_app/data/ws/events/friend_location_updated_event.dart';
+import 'package:gms_app/data/ws/ws_api.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';
 import 'package:injectable/injectable.dart';
+import 'package:collection/collection.dart';
 
 @LazySingleton(as: FriendsRepository)
 class FriendsRepositoryImpl implements FriendsRepository {
   final GmsApi _gmsApi;
+  final WsApi _wsApi;
+  final FriendsLocationsStorage _friendsLocationsStorage;
 
-  FriendsRepositoryImpl(this._gmsApi);
+  FriendsRepositoryImpl(this._gmsApi, this._wsApi, this._friendsLocationsStorage);
 
   @override
   Future<List<FriendLocation>> getFriendLocations() async {
@@ -64,15 +71,33 @@ class FriendsRepositoryImpl implements FriendsRepository {
   }
 
   @override
-  Stream<List<FriendLocation>> getFriendLocationsStream() async* {
+  Stream<List<FriendLocation>> watchFriendsLocations() => _friendsLocationsStorage.stream;
+
+  @override
+  Stream<void> updateFriendsLocations() => _wsApi.watchEvents<FriendLocationUpdatedEvent>().map((event) async {
+    print('updateFriendsLocations: $event');
     try {
-      while (true) {
-        final friendLocations = await getFriendLocations();
-        yield friendLocations;
-        await Future.delayed(const Duration(seconds: 5));
+      var currentLocation = _friendsLocationsStorage.value.firstWhereOrNull(
+        (location) => location.user.id == event.userId,
+      );
+
+      if (currentLocation != null) {
+        currentLocation = currentLocation.copyWith(latitude: event.latitude, longitude: event.longitude);
+
+        _friendsLocationsStorage.write(
+          _friendsLocationsStorage.value
+              .map((location) => location.user.id == currentLocation!.user.id ? currentLocation : location)
+              .toList(),
+        );
+
+        print('currentLocation: $currentLocation');
+        print('friendsLocationsStorage: ${_friendsLocationsStorage.value}');
+      } else {
+        final response = await _gmsApi.getFriendLocation(event.userId);
+        _friendsLocationsStorage.write([..._friendsLocationsStorage.value, response]);
       }
-    } catch (e) {
-      print(e);
+    } catch (e, stackTrace) {
+      debugPrintStack(label: 'updateFriendsLocations error: $e', stackTrace: stackTrace);
     }
-  }
+  });
 }

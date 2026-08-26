@@ -19,6 +19,7 @@ import 'package:gms_app/data/repositories/friends_repository_impl.dart'
 import 'package:gms_app/data/repositories/location_repository_impl.dart'
     as _i870;
 import 'package:gms_app/data/storage/auth_storage.dart' as _i350;
+import 'package:gms_app/data/storage/friends_locations_storage.dart' as _i953;
 import 'package:gms_app/data/ws/ws_api.dart' as _i768;
 import 'package:gms_app/data/ws/ws_client.dart' as _i180;
 import 'package:gms_app/di/modules/api_module.dart' as _i546;
@@ -42,6 +43,9 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final storageModule = _$StorageModule();
     final apiModule = _$ApiModule();
+    gh.singleton<_i953.FriendsLocationsStorage>(
+      () => _i953.FriendsLocationsStorage(),
+    );
     gh.singleton<_i180.WsClient>(() => _i180.WsClient());
     gh.singleton<_i558.FlutterSecureStorage>(
       () => storageModule.secureStorage(),
@@ -66,12 +70,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i928.LocationRepository>(
       () => _i870.LocationRepositoryImpl(gh<_i204.GmsApi>()),
     );
-    gh.lazySingleton<_i437.FriendsRepository>(
-      () => _i104.FriendsRepositoryImpl(gh<_i204.GmsApi>()),
-    );
     gh.lazySingleton<_i133.AuthRepository>(
       () =>
           _i41.AuthRepositoryImpl(gh<_i204.GmsApi>(), gh<_i350.AuthStorage>()),
+    );
+    gh.lazySingleton<_i437.FriendsRepository>(
+      () => _i104.FriendsRepositoryImpl(
+        gh<_i204.GmsApi>(),
+        gh<_i768.WsApi>(),
+        gh<_i953.FriendsLocationsStorage>(),
+      ),
     );
     gh.factory<_i714.LogoutUseCase>(
       () => _i714.LogoutUseCase(gh<_i133.AuthRepository>()),

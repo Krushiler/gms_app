@@ -23,5 +23,13 @@ class MapBloc extends Bloc<MapEvent, MapState> with AppBloc {
         emit(state.copyWith(error: e.toString(), isLoading: false));
       }
     });
+
+    on<_FriendLocationsUpdated>((event, emit) {
+      emit(state.copyWith(friendLocations: event.friendLocations));
+    });
+
+    subscribe(_friendsRepository.watchFriendsLocations(), (event) {
+      add(_FriendLocationsUpdated(event));
+    });
   }
 }
