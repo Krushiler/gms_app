@@ -12,6 +12,9 @@ class LocationSyncBloc extends Bloc<LocationSyncEvent, LocationSyncState> with A
   late final LocationRepository _locationRepository = inject();
 
   LocationSyncBloc() : super(const LocationSyncState()) {
+    on<_Started>((event, emit) async {
+      await _locationRepository.startSyncingLocation();
+    });
     on<_SyncRequested>((event, emit) async {
       if (state.isSyncing) return;
       subscribe(_locationRepository.getLocationStream(), (location) {

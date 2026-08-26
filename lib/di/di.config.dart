@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:dio/dio.dart' as _i361;
+import 'package:flutter/services.dart' as _i281;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:gms_app/data/api/gms_api.dart' as _i204;
@@ -27,6 +28,7 @@ import 'package:gms_app/data/storage/friends_locations_storage.dart' as _i953;
 import 'package:gms_app/data/ws/ws_api.dart' as _i768;
 import 'package:gms_app/data/ws/ws_client.dart' as _i180;
 import 'package:gms_app/di/modules/api_module.dart' as _i546;
+import 'package:gms_app/di/modules/platform_module.dart' as _i441;
 import 'package:gms_app/di/modules/storage_module.dart' as _i874;
 import 'package:gms_app/domain/repositories/auth_repository.dart' as _i133;
 import 'package:gms_app/domain/repositories/chat_repository.dart' as _i634;
@@ -46,8 +48,10 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final platformModule = _$PlatformModule();
     final storageModule = _$StorageModule();
     final apiModule = _$ApiModule();
+    gh.factory<_i281.MethodChannel>(() => platformModule.platformChannel);
     gh.singleton<_i472.MessageRecievedEventBus>(
       () => _i472.MessageRecievedEventBus(),
     );
@@ -76,9 +80,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.singleton<_i361.Dio>(() => apiModule.dio(gh<_i350.AuthStorage>()));
     gh.singleton<_i204.GmsApi>(() => apiModule.gmsApi(gh<_i361.Dio>()));
-    gh.lazySingleton<_i928.LocationRepository>(
-      () => _i870.LocationRepositoryImpl(gh<_i204.GmsApi>()),
-    );
     gh.singleton<_i634.ChatRepository>(
       () => _i1017.ChatRepositoryImpl(
         gh<_i204.GmsApi>(),
@@ -90,6 +91,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i133.AuthRepository>(
       () =>
           _i41.AuthRepositoryImpl(gh<_i204.GmsApi>(), gh<_i350.AuthStorage>()),
+    );
+    gh.lazySingleton<_i928.LocationRepository>(
+      () => _i870.LocationRepositoryImpl(
+        gh<_i204.GmsApi>(),
+        gh<_i350.AuthStorage>(),
+      ),
     );
     gh.lazySingleton<_i437.FriendsRepository>(
       () => _i104.FriendsRepositoryImpl(
@@ -104,6 +111,8 @@ extension GetItInjectableX on _i174.GetIt {
     return this;
   }
 }
+
+class _$PlatformModule extends _i441.PlatformModule {}
 
 class _$StorageModule extends _i874.StorageModule {}
 

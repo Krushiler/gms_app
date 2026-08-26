@@ -76,14 +76,15 @@ class _MapWidgetState extends State<MapWidget> {
   Widget build(BuildContext context) {
     return BlocBuilder<MapBloc, MapState>(
       builder: (context, state) {
-        print('MapWidget build: ${state.friendLocations.length}');
         return LocationPermissionWatcher(
           onPermissionGrantedWhenInUse: () async {
             context.read<LocationSyncBloc>().add(LocationSyncEvent.syncRequested());
             final position = await Geolocator.getCurrentPosition();
             mapController.move(LatLng(position.latitude, position.longitude), 15);
           },
-          onPermissionGrantedAlways: () {},
+          onPermissionGrantedAlways: () {
+            context.read<LocationSyncBloc>().add(LocationSyncEvent.started());
+          },
           child: Scaffold(
             body: Stack(
               children: [
