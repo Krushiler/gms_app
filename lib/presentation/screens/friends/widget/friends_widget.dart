@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/presentation/screens/chat/chat_screen.dart';
 import 'package:gms_app/presentation/screens/friends/bloc/friends_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
@@ -355,6 +356,13 @@ class _FriendTile extends StatelessWidget {
               user: friend,
               subtitle: friend.locationShared ? 'Can see your location' : 'Location hidden from them',
             ),
+          ),
+          IconButton(
+            tooltip: 'Message',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ChatScreen(friend: friend)),
+            ),
+            icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
           ),
           if (isLoading)
             const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))

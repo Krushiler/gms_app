@@ -13,18 +13,23 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:gms_app/data/api/gms_api.dart' as _i204;
+import 'package:gms_app/data/event_bus/message_recieved_event_bus.dart'
+    as _i472;
 import 'package:gms_app/data/repositories/auth_repository_impl.dart' as _i41;
+import 'package:gms_app/data/repositories/chat_repository_impl.dart' as _i1017;
 import 'package:gms_app/data/repositories/friends_repository_impl.dart'
     as _i104;
 import 'package:gms_app/data/repositories/location_repository_impl.dart'
     as _i870;
 import 'package:gms_app/data/storage/auth_storage.dart' as _i350;
+import 'package:gms_app/data/storage/database/app_database.dart' as _i686;
 import 'package:gms_app/data/storage/friends_locations_storage.dart' as _i953;
 import 'package:gms_app/data/ws/ws_api.dart' as _i768;
 import 'package:gms_app/data/ws/ws_client.dart' as _i180;
 import 'package:gms_app/di/modules/api_module.dart' as _i546;
 import 'package:gms_app/di/modules/storage_module.dart' as _i874;
 import 'package:gms_app/domain/repositories/auth_repository.dart' as _i133;
+import 'package:gms_app/domain/repositories/chat_repository.dart' as _i634;
 import 'package:gms_app/domain/repositories/friends_repository.dart' as _i437;
 import 'package:gms_app/domain/repositories/location_repository.dart' as _i928;
 import 'package:gms_app/domain/use_cases/logout_use_case.dart' as _i714;
@@ -43,6 +48,10 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final storageModule = _$StorageModule();
     final apiModule = _$ApiModule();
+    gh.singleton<_i472.MessageRecievedEventBus>(
+      () => _i472.MessageRecievedEventBus(),
+    );
+    gh.singleton<_i686.AppDatabase>(() => _i686.AppDatabase());
     gh.singleton<_i953.FriendsLocationsStorage>(
       () => _i953.FriendsLocationsStorage(),
     );
@@ -69,6 +78,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i204.GmsApi>(() => apiModule.gmsApi(gh<_i361.Dio>()));
     gh.lazySingleton<_i928.LocationRepository>(
       () => _i870.LocationRepositoryImpl(gh<_i204.GmsApi>()),
+    );
+    gh.singleton<_i634.ChatRepository>(
+      () => _i1017.ChatRepositoryImpl(
+        gh<_i204.GmsApi>(),
+        gh<_i768.WsApi>(),
+        gh<_i686.AppDatabase>(),
+        gh<_i472.MessageRecievedEventBus>(),
+      ),
     );
     gh.lazySingleton<_i133.AuthRepository>(
       () =>

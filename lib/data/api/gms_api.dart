@@ -57,4 +57,20 @@ abstract interface class GmsApi {
 
   @POST('/users/{userId}/unshare-location')
   Future<void> unshareLocation(@Path('userId') int userId);
+
+  @GET('/users/{userId}/messages')
+  Future<List<ChatMessage>> getMessages(
+    @Path('userId') int userId, {
+    @Query('before_id') int? beforeId,
+    @Query('limit') int? limit,
+  });
+
+  @GET('/users/messages/{messageId}')
+  Future<ChatMessage> getMessage(@Path('messageId') int messageId);
+
+  @POST('/users/{userId}/messages')
+  Future<ChatMessage> sendMessage(
+    @Path('userId') int userId,
+    @Body() ChatMessageCreate request,
+  );
 }

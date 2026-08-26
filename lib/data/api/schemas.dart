@@ -6,3 +6,4 @@ part 'schemas.g.dart';
 part 'schemas/login.dart';
 part 'schemas/friend_request.dart';
 part 'schemas/username_update.dart';
+part 'schemas/chat_message_create.dart';

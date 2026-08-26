@@ -10,3 +10,11 @@ abstract class FriendLocationUpdatedEvent with _$FriendLocationUpdatedEvent {
 
   factory FriendLocationUpdatedEvent.fromJson(Map<String, dynamic> json) => _$FriendLocationUpdatedEventFromJson(json);
 }
+
+@freezed
+abstract class ChatMessageReceivedEvent with _$ChatMessageReceivedEvent {
+  const factory ChatMessageReceivedEvent({required int messageId, required int userId, required DateTime createdAt}) =
+      _ChatMessageReceivedEvent;
+
+  factory ChatMessageReceivedEvent.fromJson(Map<String, dynamic> json) => _$ChatMessageReceivedEventFromJson(json);
+}

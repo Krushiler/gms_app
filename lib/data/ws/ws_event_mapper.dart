@@ -8,6 +8,8 @@ class WsEventMapper {
       switch (event['type']) {
         case 'friend_location_update':
           return FriendLocationUpdatedEvent.fromJson(event['data']);
+        case 'chat_message':
+          return ChatMessageReceivedEvent.fromJson(event['data']);
         default:
           return event;
       }
