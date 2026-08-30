@@ -12,4 +12,10 @@ abstract interface class AuthRepository {
   Future<User> updateUsername(String username);
 
   Future<User> updateAvatar(Uint8List data, {String? mimeType});
+
+  Future<void> sendFcmToken();
+
+  Stream<bool> get isAuthenticatedStream;
+
+  bool get isAuthenticated;
 }

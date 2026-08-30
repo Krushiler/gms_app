@@ -1,0 +1,204 @@
+{
+  "@@locale": "ru",
+  "appTitle": "GMS",
+  "navMap": "Карта",
+  "navFriends": "Друзья",
+  "navProfile": "Профиль",
+  "comingSoon": "Скоро",
+  "back": "Назад",
+  "save": "Сохранить",
+  "cancel": "Отмена",
+  "close": "Закрыть",
+  "retry": "Повторить",
+  "loading": "Загрузка…",
+  "message": "Сообщение",
+  "accept": "Принять",
+  "decline": "Отклонить",
+  "logOut": "Выйти",
+  "camera": "Камера",
+  "gallery": "Галерея",
+  "openSettings": "Открыть настройки",
+  "openSettingsLower": "Открыть настройки",
+  "notNow": "Не сейчас",
+  "userFallback": "Пользователь {id}",
+  "@userFallback": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Только что",
+  "minutesAgo": "{minutes} мин назад",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{hours} ч назад",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{days} дн назад",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMeters": "{meters} м",
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKilometers": "{kilometers} км",
+  "@distanceKilometers": {
+    "placeholders": {
+      "kilometers": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcomeBack": "С возвращением",
+  "authCreateAccount": "Создать аккаунт",
+  "authResetPassword": "Сброс пароля",
+  "authSubtitleLogin": "Будьте рядом с теми, кого любите",
+  "authSubtitleSignup": "Делитесь геолокацией с друзьями",
+  "authSubtitleForgot": "Мы отправим ссылку для сброса",
+  "authFullName": "Полное имя",
+  "authEmailOrPhone": "Email или телефон",
+  "authPassword": "Пароль",
+  "authForgotPassword": "Забыли пароль?",
+  "authSignIn": "Войти",
+  "authCreateAccountButton": "Создать аккаунт",
+  "authSendResetLink": "Отправить ссылку",
+  "authCheckInbox": "Проверьте почту",
+  "authResetLinkSent": "Мы отправили ссылку для сброса пароля на {login}",
+  "@authResetLinkSent": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryOptimizationTitle": "Отключите оптимизацию батареи",
+  "batteryOptimizationBody": "Оптимизация батареи может останавливать фоновое обновление геолокации. Отключите её для этого приложения, чтобы друзья продолжали вас видеть.",
+  "locationNeededTitle": "Нужна геолокация",
+  "locationNeededBody": "Разрешите доступ к геолокации, чтобы друзья могли найти вас, а вы — видеть их на карте.",
+  "myProfile": "Мой профиль",
+  "sharingLiveLocation": "Трансляция геолокации",
+  "locationSharingOff": "Геолокация скрыта",
+  "friendsCanSeeYourLocation": "Друзья видят вашу геолокацию",
+  "yourLocationIsHidden": "Ваша геолокация скрыта",
+  "changeUsername": "Изменить имя",
+  "changeUsernameHint": "Это имя друзья видят на карте.",
+  "username": "Имя пользователя",
+  "avatarUpdated": "Аватар обновлён",
+  "usernameUpdated": "Имя обновлено",
+  "settings": "Настройки",
+  "account": "Аккаунт",
+  "editProfile": "Редактировать профиль",
+  "email": "Email",
+  "emailPlaceholder": "you@example.com",
+  "phoneNumber": "Номер телефона",
+  "phonePlaceholder": "+7 (999) 000",
+  "notifications": "Уведомления",
+  "friendRequests": "Запросы в друзья",
+  "locationShares": "Общий доступ к геолокации",
+  "messages": "Сообщения",
+  "privacy": "Конфиденциальность",
+  "privacySettings": "Настройки конфиденциальности",
+  "defaultMapStyle": "Стиль карты по умолчанию",
+  "mapStyleStandard": "Стандарт",
+  "mapStyleSatellite": "Спутник",
+  "darkMode": "Тёмная тема",
+  "support": "Поддержка",
+  "helpAndSupport": "Помощь и поддержка",
+  "sendFeedback": "Отправить отзыв",
+  "appVersion": "GMS v{version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostMode": "Режим призрака",
+  "ghostModeOn": "Вы невидимы для всех",
+  "shareLocationWith": "Делиться геолокацией с",
+  "everyone": "Всеми",
+  "everyoneDesc": "Все друзья и публично",
+  "friendsOnly": "Только друзья",
+  "friendsOnlyDesc": "Только ваши друзья",
+  "selectedFriends": "Выбранные друзья",
+  "selectedFriendsDesc": "Выберите, кто может вас видеть",
+  "preciseLocation": "Точная геолокация",
+  "temporarySharing": "Временный доступ",
+  "stopSharingAfter": "Остановить через",
+  "duration30m": "30м",
+  "duration1h": "1ч",
+  "duration2h": "2ч",
+  "duration8h": "8ч",
+  "blockedUsers": "Заблокированные",
+  "friends": "Друзья",
+  "noFriendsYet": "Пока нет друзей",
+  "noFriendsFound": "Друзья по запросу «{query}» не найдены",
+  "@noFriendsFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "incoming": "Входящие",
+  "noIncomingRequests": "Нет входящих запросов",
+  "outgoing": "Исходящие",
+  "noOutgoingRequests": "Нет исходящих запросов",
+  "searchFriends": "Поиск друзей...",
+  "addFriend": "Добавить друга",
+  "addFriendHint": "Введите логин, чтобы отправить запрос в друзья.",
+  "friendLogin": "Логин друга",
+  "sendRequest": "Отправить запрос",
+  "canSeeYourLocation": "Видит вашу геолокацию",
+  "locationHiddenFromThem": "Геолокация скрыта от них",
+  "friendRequestSent": "Запрос в друзья отправлен",
+  "friendRequestAccepted": "Запрос в друзья принят",
+  "friendRequestDeclined": "Запрос в друзья отклонён",
+  "friendRequestCancelled": "Запрос в друзья отменён",
+  "locationShared": "Геолокация открыта",
+  "locationSharingStopped": "Доступ к геолокации закрыт",
+  "openStreetMapContributors": "Участники OpenStreetMap",
+  "friendsOnMap": "{count, plural, =0{Нет друзей на карте} one{{count} друг на карте} few{{count} друга на карте} many{{count} друзей на карте} other{{count} друзей на карте}}",
+  "@friendsOnMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharingLiveLocationStatus": "Трансляция геолокации",
+  "away": "от вас",
+  "latitude": "Широта",
+  "longitude": "Долгота",
+  "navigate": "Маршрут",
+  "locationHistory": "История геолокации",
+  "noLocationHistory": "Истории геолокации пока нет",
+  "sayHelloTo": "Напишите {name}",
+  "@sayHelloTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/screens/chat/bloc/chat_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
 import 'package:gms_app/presentation/widgets/app_avatar.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class ChatWidget extends StatefulWidget {
   const ChatWidget({super.key});
@@ -149,7 +151,7 @@ class _MessagesBody extends StatelessWidget {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.read<ChatBloc>().add(const ChatEvent.started()),
-                child: const Text('Retry'),
+                child: Text(S.of(context).retry),
               ),
             ],
           ),
@@ -159,7 +161,7 @@ class _MessagesBody extends StatelessWidget {
         data.isEmpty
             ? Center(
                 child: Text(
-                  'Say hello to ${state.friend.displayName}',
+                  S.of(context).sayHelloTo(state.friend.displayName),
                   style: GoogleFonts.inter(color: AppColors.muted),
                 ),
               )
@@ -197,11 +199,7 @@ class _MessageBubble extends StatelessWidget {
   const _MessageBubble({required this.message, required this.isIncoming});
 
   String _formatTime(DateTime dateTime) {
-    final local = dateTime.toLocal();
-    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final minute = local.minute.toString().padLeft(2, '0');
-    final period = local.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$minute $period';
+    return DateFormat.jm().format(dateTime.toLocal());
   }
 
   @override
@@ -271,7 +269,7 @@ class _Composer extends StatelessWidget {
               onSubmitted: (_) => onSend(),
               style: GoogleFonts.inter(fontSize: 15, color: AppColors.text),
               decoration: InputDecoration(
-                hintText: 'Message',
+                hintText: S.of(context).message,
                 hintStyle: GoogleFonts.inter(color: AppColors.slate400),
                 filled: true,
                 fillColor: AppColors.inputFill,

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:gms_app/data/api/gms_api.dart';
 import 'package:gms_app/data/api/schemas.dart';
 import 'package:gms_app/data/storage/auth_storage.dart';
@@ -54,4 +55,17 @@ class AuthRepositoryImpl implements AuthRepository {
       _ => '.jpg',
     };
   }
+
+  @override
+  Future<void> sendFcmToken() async {
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token == null) return;
+    await _gmsApi.sendFcmToken(SendTokenRequest(token: token));
+  }
+
+  @override
+  Stream<bool> get isAuthenticatedStream => _authStorage.stream.map((value) => value != null);
+
+  @override
+  bool get isAuthenticated => _authStorage.value != null;
 }

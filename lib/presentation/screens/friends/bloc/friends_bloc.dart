@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/util/app_bloc.dart';
 
 part 'friends_event.dart';
@@ -49,7 +50,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       emit(state.copyWith(isSendingInvite: true, feedback: null));
       try {
         await _friendsRepository.sendFriendRequest(event.friendLogin);
-        emit(state.copyWith(isSendingInvite: false, feedback: 'Friend request sent'));
+        emit(state.copyWith(isSendingInvite: false, feedback: S.current.friendRequestSent));
         add(FriendsEvent.outgoingFriendsRequested());
       } catch (e) {
         emit(state.copyWith(isSendingInvite: false, feedback: _errorMessage(e)));
@@ -59,7 +60,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
       try {
         await _friendsRepository.acceptFriendRequest(event.userId);
-        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request accepted'));
+        emit(state.copyWith(actingOnUserId: null, feedback: S.current.friendRequestAccepted));
         add(FriendsEvent.friendsRequested());
         add(FriendsEvent.incomingFriendsRequested());
       } catch (e) {
@@ -70,7 +71,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
       try {
         await _friendsRepository.rejectFriendRequest(event.userId);
-        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request declined'));
+        emit(state.copyWith(actingOnUserId: null, feedback: S.current.friendRequestDeclined));
         add(FriendsEvent.incomingFriendsRequested());
       } catch (e) {
         emit(state.copyWith(actingOnUserId: null, feedback: _errorMessage(e)));
@@ -80,7 +81,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       emit(state.copyWith(actingOnUserId: event.userId, feedback: null));
       try {
         await _friendsRepository.cancelFriendRequest(event.userId);
-        emit(state.copyWith(actingOnUserId: null, feedback: 'Friend request cancelled'));
+        emit(state.copyWith(actingOnUserId: null, feedback: S.current.friendRequestCancelled));
         add(FriendsEvent.outgoingFriendsRequested());
       } catch (e) {
         emit(state.copyWith(actingOnUserId: null, feedback: _errorMessage(e)));
@@ -108,7 +109,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
         emit(
           state.copyWith(
             actingOnUserId: null,
-            feedback: event.share ? 'Location shared' : 'Location sharing stopped',
+            feedback: event.share ? S.current.locationShared : S.current.locationSharingStopped,
           ),
         );
       } catch (e) {

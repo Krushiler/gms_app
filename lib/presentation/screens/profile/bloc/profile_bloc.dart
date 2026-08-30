@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/repositories/auth_repository.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/util/app_bloc.dart';
 
 part 'profile_event.dart';
@@ -34,7 +35,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> with AppBloc {
     emit(state.copyWith(isUploadingAvatar: true, feedback: null));
     try {
       final user = await _authRepository.updateAvatar(event.data, mimeType: event.mimeType);
-      emit(state.copyWith(user: SuccessDataState(user), isUploadingAvatar: false, feedback: 'Avatar updated'));
+      emit(state.copyWith(user: SuccessDataState(user), isUploadingAvatar: false, feedback: S.current.avatarUpdated));
     } catch (e, s) {
       debugPrintStack(stackTrace: s);
       emit(state.copyWith(isUploadingAvatar: false, feedback: _errorMessage(e)));
@@ -45,7 +46,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> with AppBloc {
     emit(state.copyWith(isUpdatingUsername: true, feedback: null));
     try {
       final user = await _authRepository.updateUsername(event.username);
-      emit(state.copyWith(user: SuccessDataState(user), isUpdatingUsername: false, feedback: 'Username updated'));
+      emit(
+        state.copyWith(user: SuccessDataState(user), isUpdatingUsername: false, feedback: S.current.usernameUpdated),
+      );
     } catch (e, s) {
       debugPrintStack(stackTrace: s);
       emit(state.copyWith(isUpdatingUsername: false, feedback: _errorMessage(e)));

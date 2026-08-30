@@ -1,7 +1,10 @@
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/domain/models/location_log_entry.dart';
 
 abstract interface class FriendsRepository {
   Future<List<FriendLocation>> getFriendLocations();
+
+  Future<FriendLocation> getFriendLocation(int userId);
 
   Stream<List<FriendLocation>> watchFriendsLocations();
 
@@ -24,4 +27,6 @@ abstract interface class FriendsRepository {
   Future<void> shareLocation(int userId);
 
   Future<void> unshareLocation(int userId);
+
+  Future<List<LocationLogEntry>> getFriendLocationLog(int userId);
 }

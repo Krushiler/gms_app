@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gms_app/di/di.dart';
 import 'package:gms_app/domain/use_cases/logout_use_case.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/screens/profile/privacy_screen.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/widgets/section_card.dart';
@@ -22,6 +23,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: Column(
@@ -38,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.primary),
                 ),
-                Text('Settings', style: Theme.of(context).textTheme.headlineMedium),
+                Text(s.settings, style: Theme.of(context).textTheme.headlineMedium),
               ],
             ),
           ),
@@ -46,52 +48,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 40),
               children: [
-                const SectionHeader(title: 'Account'),
+                SectionHeader(title: s.account),
                 SectionCard(
                   child: Column(
                     children: [
-                      MenuRow(icon: Icons.person_outline_rounded, label: 'Edit Profile', onTap: _comingSoon),
+                      MenuRow(icon: Icons.person_outline_rounded, label: s.editProfile, onTap: _comingSoon),
                       const HairlineDivider(),
-                      const MenuRow(icon: Icons.mail_outline_rounded, label: 'Email', value: 'you@example.com'),
+                      MenuRow(icon: Icons.mail_outline_rounded, label: s.email, value: s.emailPlaceholder),
                       const HairlineDivider(),
-                      const MenuRow(icon: Icons.smartphone_rounded, label: 'Phone Number', value: '+1 (555) 000'),
+                      MenuRow(icon: Icons.smartphone_rounded, label: s.phoneNumber, value: s.phonePlaceholder),
                     ],
                   ),
                 ),
-                const SectionHeader(title: 'Notifications'),
+                SectionHeader(title: s.notifications),
                 SectionCard(
                   child: Column(
                     children: [
                       MenuRow(
                         icon: Icons.notifications_none_rounded,
-                        label: 'Friend requests',
+                        label: s.friendRequests,
                         trailing: Switch(value: notifFriends, onChanged: (v) => setState(() => notifFriends = v)),
                       ),
                       const HairlineDivider(),
                       MenuRow(
                         icon: Icons.map_outlined,
-                        label: 'Location shares',
+                        label: s.locationShares,
                         trailing: Switch(value: notifLocation, onChanged: (v) => setState(() => notifLocation = v)),
                       ),
                       const HairlineDivider(),
                       MenuRow(
                         icon: Icons.mail_outline_rounded,
-                        label: 'Messages',
+                        label: s.messages,
                         trailing: Switch(value: notifMessages, onChanged: (v) => setState(() => notifMessages = v)),
                       ),
                     ],
                   ),
                 ),
-                const SectionHeader(title: 'Privacy'),
+                SectionHeader(title: s.privacy),
                 SectionCard(
                   child: MenuRow(
                     icon: Icons.shield_outlined,
-                    label: 'Privacy Settings',
+                    label: s.privacySettings,
                     onTap: () =>
                         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
                   ),
                 ),
-                const SectionHeader(title: 'Map'),
+                SectionHeader(title: s.navMap),
                 SectionCard(
                   child: Column(
                     children: [
@@ -110,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             const SizedBox(width: 14),
                             Text(
-                              'Default map style',
+                              s.defaultMapStyle,
                               style: GoogleFonts.dmSans(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
@@ -136,7 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
-                                      style[0].toUpperCase() + style.substring(1),
+                                      style == 'standard' ? s.mapStyleStandard : s.mapStyleSatellite,
                                       style: GoogleFonts.dmSans(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -154,19 +156,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const HairlineDivider(),
                       MenuRow(
                         icon: Icons.dark_mode_outlined,
-                        label: 'Dark mode',
+                        label: s.darkMode,
                         trailing: Switch(value: darkMode, onChanged: (v) => setState(() => darkMode = v)),
                       ),
                     ],
                   ),
                 ),
-                const SectionHeader(title: 'Support'),
+                SectionHeader(title: s.support),
                 SectionCard(
                   child: Column(
                     children: [
-                      MenuRow(icon: Icons.help_outline_rounded, label: 'Help & Support', onTap: _comingSoon),
+                      MenuRow(icon: Icons.help_outline_rounded, label: s.helpAndSupport, onTap: _comingSoon),
                       const HairlineDivider(),
-                      MenuRow(icon: Icons.mail_outline_rounded, label: 'Send Feedback', onTap: _comingSoon),
+                      MenuRow(icon: Icons.mail_outline_rounded, label: s.sendFeedback, onTap: _comingSoon),
                     ],
                   ),
                 ),
@@ -174,14 +176,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SectionCard(
                   child: MenuRow(
                     icon: Icons.logout_rounded,
-                    label: 'Log Out',
+                    label: s.logOut,
                     danger: true,
                     onTap: () => getIt<LogoutUseCase>().call(),
                   ),
                 ),
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('GMS v1.0.0', style: GoogleFonts.dmMono(fontSize: 12, color: AppColors.slate300)),
+                  child: Text(s.appVersion('1.0.0'), style: GoogleFonts.dmMono(fontSize: 12, color: AppColors.slate300)),
                 ),
               ],
             ),
@@ -192,6 +194,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _comingSoon() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).comingSoon)));
   }
 }

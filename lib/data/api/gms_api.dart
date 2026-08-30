@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:gms_app/data/api/schemas.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/domain/models/location_log_entry.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'gms_api.g.dart';
@@ -30,6 +31,9 @@ abstract interface class GmsApi {
 
   @GET('/users/friends/locations/{userId}')
   Future<FriendLocation> getFriendLocation(@Path('userId') int userId);
+
+  @GET('/users/friends/locations/{userId}/log')
+  Future<List<LocationLogEntry>> getFriendLocationLog(@Path('userId') int userId);
 
   @GET('/users/friends')
   Future<List<User>> getFriends();
@@ -73,4 +77,7 @@ abstract interface class GmsApi {
     @Path('userId') int userId,
     @Body() ChatMessageCreate request,
   );
+
+  @PUT('/users/me/fcm-token')
+  Future<void> sendFcmToken(@Body() SendTokenRequest request);
 }

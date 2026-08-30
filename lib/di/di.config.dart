@@ -39,6 +39,8 @@ import 'package:gms_app/presentation/navigation/guards/auth_guard.dart'
     as _i852;
 import 'package:gms_app/presentation/navigation/navigation_state_updater.dart'
     as _i884;
+import 'package:gms_app/presentation/notifications/notifications_handler.dart'
+    as _i74;
 import 'package:injectable/injectable.dart' as _i526;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -104,6 +106,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i768.WsApi>(),
         gh<_i953.FriendsLocationsStorage>(),
       ),
+    );
+    await gh.singletonAsync<_i74.NotificationsHandler>(
+      () {
+        final i = _i74.NotificationsHandler(gh<_i133.AuthRepository>());
+        return i.setup().then((_) => i);
+      },
+      preResolve: true,
+      dispose: (i) => i.dispose(),
     );
     gh.factory<_i714.LogoutUseCase>(
       () => _i714.LogoutUseCase(gh<_i133.AuthRepository>()),

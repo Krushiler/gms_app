@@ -37,6 +37,12 @@ dependencies:
   collection: ^1.19.1
   drift: ^2.34.3
   drift_flutter: ^0.3.1
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  firebase_core: ^4.14.0
+  firebase_messaging: ^16.6.0
+  flutter_map_animations: ^0.10.0
 
 dev_dependencies:
   flutter_test:
@@ -49,7 +55,15 @@ dev_dependencies:
   retrofit_generator: ^10.0.1
   injectable_generator: ^3.0.2
   drift_dev: ^2.34.0
-  
+  intl_utils: ^2.8.14
+
 flutter:
 
   uses-material-design: true
+
+flutter_intl:
+  enabled: true
+  class_name: S
+  main_locale: en
+  arb_dir: lib/l10n
+  output_dir: lib/generated

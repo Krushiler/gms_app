@@ -2,6 +2,7 @@ package ru.powerofpoint.gms_app.location
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 class LocationSyncPreferences(context: Context) {
     private val prefs: SharedPreferences =
@@ -9,30 +10,30 @@ class LocationSyncPreferences(context: Context) {
 
     var token: String?
         get() = prefs.getString(KEY_TOKEN, null)
-        set(value) = prefs.edit().putString(KEY_TOKEN, value).apply()
+        set(value) = prefs.edit { putString(KEY_TOKEN, value) }
 
     var baseUrl: String?
         get() = prefs.getString(KEY_BASE_URL, null)?.trimEnd('/')
-        set(value) = prefs.edit().putString(KEY_BASE_URL, value?.trimEnd('/')).apply()
+        set(value) = prefs.edit { putString(KEY_BASE_URL, value?.trimEnd('/')) }
 
     var isEnabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLED, false)
-        set(value) = prefs.edit().putBoolean(KEY_ENABLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_ENABLED, value) }
 
     fun saveAndEnable(token: String, baseUrl: String) {
-        prefs.edit()
-            .putString(KEY_TOKEN, token)
-            .putString(KEY_BASE_URL, baseUrl.trimEnd('/'))
-            .putBoolean(KEY_ENABLED, true)
-            .apply()
+        prefs.edit {
+            putString(KEY_TOKEN, token)
+                .putString(KEY_BASE_URL, baseUrl.trimEnd('/'))
+                .putBoolean(KEY_ENABLED, true)
+        }
     }
 
     fun disable() {
-        prefs.edit().putBoolean(KEY_ENABLED, false).apply()
+        prefs.edit { putBoolean(KEY_ENABLED, false) }
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     fun hasCredentials(): Boolean =

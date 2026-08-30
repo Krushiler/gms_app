@@ -19,14 +19,19 @@ import kotlin.coroutines.resume
 
 object LocationSyncClient {
     private const val LOCATION_TIMEOUT_MS = 30_000L
+    const val MIN_DISTANCE_METERS = 100f
 
-    suspend fun syncOnce(context: Context, token: String, baseUrl: String): Boolean {
-        if (!hasLocationPermission(context)) return false
+    suspend fun syncOnce(context: Context, token: String, baseUrl: String): Location? {
+        if (!hasLocationPermission(context)) return null
 
         val location = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
             getCurrentLocation(context)
-        } ?: return false
+        } ?: return null
 
+        return if (syncLocation(token, baseUrl, location)) location else null
+    }
+
+    fun syncLocation(token: String, baseUrl: String, location: Location): Boolean {
         return try {
             postLocation(baseUrl.trimEnd('/'), token, location)
         } catch (_: Exception) {
@@ -34,7 +39,7 @@ object LocationSyncClient {
         }
     }
 
-    private fun hasLocationPermission(context: Context): Boolean {
+    fun hasLocationPermission(context: Context): Boolean {
         val fine = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_FINE_LOCATION,

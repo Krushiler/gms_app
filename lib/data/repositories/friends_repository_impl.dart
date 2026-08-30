@@ -5,6 +5,7 @@ import 'package:gms_app/data/storage/friends_locations_storage.dart';
 import 'package:gms_app/data/ws/events/ws_schema.dart';
 import 'package:gms_app/data/ws/ws_api.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/domain/models/location_log_entry.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:collection/collection.dart';
@@ -21,6 +22,11 @@ class FriendsRepositoryImpl implements FriendsRepository {
   Future<List<FriendLocation>> getFriendLocations() async {
     final response = await _gmsApi.getFriendLocations();
     return response;
+  }
+
+  @override
+  Future<FriendLocation> getFriendLocation(int userId) {
+    return _gmsApi.getFriendLocation(userId);
   }
 
   @override
@@ -72,6 +78,11 @@ class FriendsRepositoryImpl implements FriendsRepository {
 
   @override
   Stream<List<FriendLocation>> watchFriendsLocations() => _friendsLocationsStorage.stream;
+
+  @override
+  Future<List<LocationLogEntry>> getFriendLocationLog(int userId) async {
+    return _gmsApi.getFriendLocationLog(userId);
+  }
 
   @override
   Stream<void> updateFriendsLocations() => _wsApi.watchEvents<FriendLocationUpdatedEvent>().map((event) async {

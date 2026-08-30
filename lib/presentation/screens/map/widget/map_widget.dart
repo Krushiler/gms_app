@@ -2,14 +2,18 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart' as map;
 import 'package:geolocator/geolocator.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/generated/l10n.dart';
+import 'package:gms_app/presentation/screens/location_history/location_history_screen.dart';
 import 'package:gms_app/presentation/screens/map/bloc/bloc/map_bloc.dart';
-import 'package:flutter_map/flutter_map.dart' as map;
 import 'package:gms_app/presentation/screens/root/bloc/location_sync/location_sync_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
+import 'package:gms_app/presentation/util/map_point_animator.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
 import 'package:gms_app/presentation/widgets/app_avatar.dart';
+import 'package:gms_app/presentation/widgets/friend_pin.dart';
 import 'package:gms_app/presentation/widgets/location_permission_watcher.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
@@ -22,7 +26,7 @@ class MapWidget extends StatefulWidget {
   State<MapWidget> createState() => _MapWidgetState();
 }
 
-class _MapWidgetState extends State<MapWidget> {
+class _MapWidgetState extends State<MapWidget> with WidgetsBindingObserver, TickerProviderStateMixin {
   final mapController = map.MapController();
   final searchController = TextEditingController();
 
@@ -35,10 +39,28 @@ class _MapWidgetState extends State<MapWidget> {
   static const _satelliteTiles =
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
+  bool isGrantedAlways = false;
+
+  late final mapPointAnimator = MapPointAnimator<int>(vsync: this);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && isGrantedAlways) {
+      context.read<LocationSyncBloc>().add(LocationSyncEvent.started());
+    }
   }
 
   void _recenter() {
@@ -74,158 +96,140 @@ class _MapWidgetState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<MapBloc, MapState>(
-      builder: (context, state) {
-        return LocationPermissionWatcher(
-          onPermissionGrantedWhenInUse: () async {
-            context.read<LocationSyncBloc>().add(LocationSyncEvent.syncRequested());
-            final position = await Geolocator.getCurrentPosition();
-            mapController.move(LatLng(position.latitude, position.longitude), 15);
-          },
-          onPermissionGrantedAlways: () {
-            context.read<LocationSyncBloc>().add(LocationSyncEvent.started());
-          },
-          child: Scaffold(
-            body: Stack(
-              children: [
-                map.FlutterMap(
-                  mapController: mapController,
-                  options: const map.MapOptions(initialCenter: LatLng(37.7749, -122.4194), initialZoom: 13),
-                  children: [
-                    map.TileLayer(
-                      urlTemplate: satellite ? _satelliteTiles : _standardTiles,
-                      userAgentPackageName: 'ru.powerofpoint.gms_app',
-                    ),
-                    BlocBuilder<LocationSyncBloc, LocationSyncState>(
-                      builder: (context, locationState) {
-                        final loc = locationState.location;
-                        if (loc == null) return const SizedBox.shrink();
-                        final point = LatLng(loc.latitude, loc.longitude);
-                        return map.CircleLayer(
-                          circles: [
-                            map.CircleMarker(
-                              point: point,
-                              radius: 18,
-                              color: AppColors.primary.withValues(alpha: 0.18),
-                            ),
-                            map.CircleMarker(
-                              point: point,
-                              radius: 8,
-                              color: AppColors.primary,
-                              borderStrokeWidth: 3,
-                              borderColor: Colors.white,
+    return BlocListener<MapBloc, MapState>(
+      listener: (context, state) {
+        for (final friend in state.friendLocations) {
+          mapPointAnimator.update(friend.user.id, LatLng(friend.latitude, friend.longitude));
+        }
+      },
+      child: BlocBuilder<MapBloc, MapState>(
+        builder: (context, state) {
+          return LocationPermissionWatcher(
+            onPermissionGrantedWhenInUse: () async {
+              context.read<LocationSyncBloc>().add(LocationSyncEvent.syncRequested());
+              final position = await Geolocator.getCurrentPosition();
+              mapController.move(LatLng(position.latitude, position.longitude), 15);
+            },
+            onPermissionGrantedAlways: () {
+              isGrantedAlways = true;
+              context.read<LocationSyncBloc>().add(LocationSyncEvent.started());
+            },
+            child: Scaffold(
+              body: Stack(
+                children: [
+                  AnimatedBuilder(
+                    animation: mapPointAnimator.getMergedListenable(),
+                    builder: (context, _) => map.FlutterMap(
+                      mapController: mapController,
+                      options: const map.MapOptions(initialCenter: LatLng(37.7749, -122.4194), initialZoom: 13),
+                      children: [
+                        map.TileLayer(
+                          urlTemplate: satellite ? _satelliteTiles : _standardTiles,
+                          userAgentPackageName: 'ru.powerofpoint.gms_app',
+                        ),
+                        BlocBuilder<LocationSyncBloc, LocationSyncState>(
+                          builder: (context, locationState) {
+                            final loc = locationState.location;
+                            if (loc == null) return const SizedBox.shrink();
+                            final point = LatLng(loc.latitude, loc.longitude);
+                            return map.CircleLayer(
+                              circles: [
+                                map.CircleMarker(
+                                  point: point,
+                                  radius: 18,
+                                  color: AppColors.primary.withValues(alpha: 0.18),
+                                ),
+                                map.CircleMarker(
+                                  point: point,
+                                  radius: 8,
+                                  color: AppColors.primary,
+                                  borderStrokeWidth: 3,
+                                  borderColor: Colors.white,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        map.MarkerLayer(
+                          markers: [
+                            for (final friend in state.friendLocations)
+                              map.Marker(
+                                key: ValueKey(friend.user.id),
+                                point: mapPointAnimator.getAnimation(friend.user.id).value,
+                                width: 56,
+                                height: 56,
+                                alignment: Alignment.topCenter,
+                                child: Center(
+                                  child: GestureDetector(
+                                    onTap: () => _openFriendSheet(friend),
+                                    child: FriendPin(
+                                      friend: friend,
+                                      selected: selectedFriend?.user.id == friend.user.id,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        map.RichAttributionWidget(
+                          alignment: map.AttributionAlignment.bottomLeft,
+                          attributions: [
+                            map.TextSourceAttribution(
+                              S.of(context).openStreetMapContributors,
+                              onTap: () => launchUrl(Uri.parse('https://openstreetmap.org/copyright')),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                    map.MarkerLayer(
-                      markers: [
-                        for (final friend in state.friendLocations)
-                          map.Marker(
-                            point: LatLng(friend.latitude, friend.longitude),
-                            width: 56,
-                            height: 56,
-                            alignment: Alignment.topCenter,
-                            child: Center(
-                              child: GestureDetector(
-                                onTap: () => _openFriendSheet(friend),
-                                child: _FriendPin(friend: friend, selected: selectedFriend?.user.id == friend.user.id),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    map.RichAttributionWidget(
-                      alignment: map.AttributionAlignment.bottomLeft,
-                      attributions: [
-                        map.TextSourceAttribution(
-                          'OpenStreetMap contributors',
-                          onTap: () => launchUrl(Uri.parse('https://openstreetmap.org/copyright')),
                         ),
                       ],
                     ),
-                  ],
-                ),
-                _MapSearchOverlay(
-                  controller: searchController,
-                  searchText: searchText,
-                  searchOpen: searchOpen,
-                  friends: state.friendLocations,
-                  onChanged: (value) => setState(() {
-                    searchText = value;
-                    searchOpen = true;
-                  }),
-                  onFocus: () => setState(() => searchOpen = true),
-                  onClear: () => setState(() {
-                    searchController.clear();
-                    searchText = '';
-                    searchOpen = false;
-                  }),
-                  onSelect: (friend) {
-                    setState(() {
-                      searchOpen = false;
-                      searchText = '';
-                      searchController.clear();
-                    });
-                    mapController.move(LatLng(friend.latitude, friend.longitude), 16);
-                    _openFriendSheet(friend);
-                  },
-                ),
-                Positioned(
-                  right: 16,
-                  top: MediaQuery.sizeOf(context).height * 0.38,
-                  child: _MapControls(
-                    satellite: satellite,
-                    onZoomIn: () => mapController.move(mapController.camera.center, mapController.camera.zoom + 1),
-                    onZoomOut: () => mapController.move(mapController.camera.center, mapController.camera.zoom - 1),
-                    onToggleStyle: () => setState(() => satellite = !satellite),
-                    onRecenter: _recenter,
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: MediaQuery.paddingOf(context).bottom + 88,
-                  child: Center(child: _OnlinePill(count: state.friendLocations.length)),
-                ),
-              ],
+                  _MapSearchOverlay(
+                    controller: searchController,
+                    searchText: searchText,
+                    searchOpen: searchOpen,
+                    friends: state.friendLocations,
+                    onChanged: (value) => setState(() {
+                      searchText = value;
+                      searchOpen = true;
+                    }),
+                    onFocus: () => setState(() => searchOpen = true),
+                    onClear: () => setState(() {
+                      searchController.clear();
+                      searchText = '';
+                      searchOpen = false;
+                    }),
+                    onSelect: (friend) {
+                      setState(() {
+                        searchOpen = false;
+                        searchText = '';
+                        searchController.clear();
+                      });
+                      mapController.move(LatLng(friend.latitude, friend.longitude), 16);
+                      _openFriendSheet(friend);
+                    },
+                  ),
+                  Positioned(
+                    right: 16,
+                    top: MediaQuery.sizeOf(context).height * 0.38,
+                    child: _MapControls(
+                      satellite: satellite,
+                      onZoomIn: () => mapController.move(mapController.camera.center, mapController.camera.zoom + 1),
+                      onZoomOut: () => mapController.move(mapController.camera.center, mapController.camera.zoom - 1),
+                      onToggleStyle: () => setState(() => satellite = !satellite),
+                      onRecenter: _recenter,
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: MediaQuery.paddingOf(context).bottom + 88,
+                    child: Center(child: _OnlinePill(count: state.friendLocations.length)),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _FriendPin extends StatelessWidget {
-  final FriendLocation friend;
-  final bool selected;
-
-  const _FriendPin({required this.friend, required this.selected});
-
-  @override
-  Widget build(BuildContext context) {
-    final user = friend.user;
-    return AnimatedScale(
-      scale: selected ? 1.12 : 1,
-      duration: const Duration(milliseconds: 150),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: selected ? 0.3 : 0.22),
-              blurRadius: selected ? 16 : 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: AppAvatar(initials: user.initials, color: user.avatarColor, imageUrl: user.avatarUrl, size: 44),
+          );
+        },
       ),
     );
   }
@@ -292,8 +296,8 @@ class _MapSearchOverlay extends StatelessWidget {
                               controller: controller,
                               onChanged: onChanged,
                               onTap: onFocus,
-                              decoration: const InputDecoration(
-                                hintText: 'Search friends...',
+                              decoration: InputDecoration(
+                                hintText: S.of(context).searchFriends,
                                 filled: false,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
@@ -538,7 +542,7 @@ class _OnlinePill extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$count friends on the map',
+                  S.of(context).friendsOnMap(count),
                   style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white),
                 ),
               ],
@@ -559,6 +563,7 @@ class _FriendSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final user = friend.user;
     String? distance;
     if (myLocation != null) {
@@ -582,62 +587,75 @@ class _FriendSheet extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-              onPressed: onClose,
-              style: IconButton.styleFrom(backgroundColor: AppColors.hairline, visualDensity: VisualDensity.compact),
-              icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.muted),
-            ),
-          ),
           Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              AppAvatar(
-                initials: user.initials,
-                color: user.avatarColor,
-                imageUrl: user.avatarUrl,
-                size: 60,
-                live: true,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.displayName,
-                      style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(color: AppColors.live, shape: BoxShape.circle),
-                        ),
-                        const SizedBox(width: 6),
-                        Text('Sharing live location', style: GoogleFonts.inter(fontSize: 13, color: AppColors.muted)),
-                      ],
-                    ),
-                  ],
+              IconButton(
+                onPressed: () {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => LocationHistoryScreen(friend: user)));
+                },
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primarySoft,
+                  visualDensity: VisualDensity.compact,
                 ),
+                icon: const Icon(Icons.route_rounded, size: 16, color: AppColors.primary),
               ),
-              if (distance != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: onClose,
+                style: IconButton.styleFrom(backgroundColor: AppColors.hairline, visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.muted),
+              ),
+            ],
+          ),
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LocationHistoryScreen(friend: user)));
+            },
+            child: Row(
+              children: [
+                AppAvatar(
+                  initials: user.initials,
+                  color: user.avatarColor,
+                  imageUrl: user.avatarUrl,
+                  size: 60,
+                  live: true,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        distance,
-                        style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
+                        user.displayName,
+                        style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
                       ),
-                      Text('away', style: GoogleFonts.inter(fontSize: 10, color: AppColors.muted)),
+                      const SizedBox(height: 4),
                     ],
                   ),
                 ),
-            ],
+                if (distance != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
+                    child: Column(
+                      children: [
+                        Text(
+                          distance,
+                          style: GoogleFonts.dmSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(s.away, style: GoogleFonts.inter(fontSize: 10, color: AppColors.muted)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
           Container(
@@ -649,10 +667,10 @@ class _FriendSheet extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _CoordCell(label: 'Latitude', value: '${friend.latitude.toStringAsFixed(4)}°'),
+                      child: _CoordCell(label: s.latitude, value: '${friend.latitude.toStringAsFixed(4)}°'),
                     ),
                     Expanded(
-                      child: _CoordCell(label: 'Longitude', value: '${friend.longitude.toStringAsFixed(4)}°'),
+                      child: _CoordCell(label: s.longitude, value: '${friend.longitude.toStringAsFixed(4)}°'),
                     ),
                   ],
                 ),
@@ -679,7 +697,7 @@ class _FriendSheet extends StatelessWidget {
               Expanded(
                 child: _SheetAction(
                   icon: Icons.navigation_rounded,
-                  label: 'Navigate',
+                  label: s.navigate,
                   background: AppColors.successSoft,
                   color: AppColors.online,
                   onTap: () {
@@ -694,12 +712,16 @@ class _FriendSheet extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _SheetAction(
-                  icon: Icons.person_rounded,
-                  label: 'Close',
+                  icon: Icons.route_rounded,
+                  label: s.locationHistory,
                   background: AppColors.canvas,
-                  color: AppColors.muted,
+                  color: AppColors.primary,
                   bordered: true,
-                  onTap: onClose,
+                  onTap: () {
+                    Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute<void>(builder: (_) => LocationHistoryScreen(friend: user)));
+                  },
                 ),
               ),
             ],

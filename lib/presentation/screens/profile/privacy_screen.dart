@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/widgets/section_card.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -19,11 +20,19 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final durations = {
+      '30m': s.duration30m,
+      '1h': s.duration1h,
+      '2h': s.duration2h,
+      '8h': s.duration8h,
+    };
+
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: Column(
         children: [
-          _SubpageHeader(title: 'Privacy', onBack: () => Navigator.of(context).pop()),
+          _SubpageHeader(title: s.privacy, onBack: () => Navigator.of(context).pop()),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
@@ -52,7 +61,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Ghost Mode',
+                              s.ghostMode,
                               style: GoogleFonts.dmSans(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -61,7 +70,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              ghostMode ? "You're invisible to everyone" : 'Friends can see your location',
+                              ghostMode ? s.ghostModeOn : s.friendsCanSeeYourLocation,
                               style: GoogleFonts.inter(
                                 fontSize: 13,
                                 color: ghostMode ? Colors.white.withValues(alpha: 0.6) : AppColors.muted,
@@ -80,27 +89,27 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SectionHeader(title: 'Share Location With'),
+                      SectionHeader(title: s.shareLocationWith),
                       _ShareOption(
                         icon: Icons.visibility_outlined,
-                        label: 'Everyone',
-                        desc: 'All friends and public',
+                        label: s.everyone,
+                        desc: s.everyoneDesc,
                         selected: shareMode == 'everyone',
                         onTap: () => setState(() => shareMode = 'everyone'),
                       ),
                       const HairlineDivider(),
                       _ShareOption(
                         icon: Icons.people_outline_rounded,
-                        label: 'Friends only',
-                        desc: 'Only your friends',
+                        label: s.friendsOnly,
+                        desc: s.friendsOnlyDesc,
                         selected: shareMode == 'friends',
                         onTap: () => setState(() => shareMode = 'friends'),
                       ),
                       const HairlineDivider(),
                       _ShareOption(
                         icon: Icons.visibility_off_outlined,
-                        label: 'Selected friends',
-                        desc: 'Choose who can see you',
+                        label: s.selectedFriends,
+                        desc: s.selectedFriendsDesc,
                         selected: shareMode == 'selected',
                         onTap: () => setState(() => shareMode = 'selected'),
                       ),
@@ -114,13 +123,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     children: [
                       MenuRow(
                         icon: Icons.location_on_outlined,
-                        label: 'Precise location',
+                        label: s.preciseLocation,
                         trailing: Switch(value: precise, onChanged: (value) => setState(() => precise = value)),
                       ),
                       const HairlineDivider(),
                       MenuRow(
                         icon: Icons.schedule_rounded,
-                        label: 'Temporary sharing',
+                        label: s.temporarySharing,
                         trailing: Switch(value: temporary, onChanged: (value) => setState(() => temporary = value)),
                       ),
                       if (temporary)
@@ -130,35 +139,35 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Stop sharing after',
+                                s.stopSharingAfter,
                                 style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.slate400),
                               ),
                               const SizedBox(height: 8),
                               Row(
                                 children: [
-                                  for (final duration in ['30m', '1h', '2h', '8h']) ...[
+                                  for (final entry in durations.entries) ...[
                                     Expanded(
                                       child: GestureDetector(
-                                        onTap: () => setState(() => tempDuration = duration),
+                                        onTap: () => setState(() => tempDuration = entry.key),
                                         child: Container(
                                           height: 36,
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color: tempDuration == duration ? AppColors.primary : AppColors.hairline,
+                                            color: tempDuration == entry.key ? AppColors.primary : AppColors.hairline,
                                             borderRadius: BorderRadius.circular(10),
                                           ),
                                           child: Text(
-                                            duration,
+                                            entry.value,
                                             style: GoogleFonts.dmSans(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
-                                              color: tempDuration == duration ? Colors.white : AppColors.muted,
+                                              color: tempDuration == entry.key ? Colors.white : AppColors.muted,
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                    if (duration != '8h') const SizedBox(width: 8),
+                                    if (entry.key != '8h') const SizedBox(width: 8),
                                   ],
                                 ],
                               ),
@@ -169,9 +178,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const SectionCard(
+                SectionCard(
                   margin: EdgeInsets.zero,
-                  child: MenuRow(icon: Icons.block_rounded, label: 'Blocked Users', danger: true, value: '0'),
+                  child: MenuRow(icon: Icons.block_rounded, label: s.blockedUsers, danger: true, value: '0'),
                 ),
               ],
             ),

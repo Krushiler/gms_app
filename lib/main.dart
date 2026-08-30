@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:gms_app/di/di.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/navigation/app_router.dart';
 import 'package:gms_app/presentation/navigation/navigation_state_updater.dart';
 import 'package:gms_app/presentation/theme/app_theme.dart';
@@ -23,10 +25,17 @@ class _AppState extends State<App> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'GMS',
+      onGenerateTitle: (context) => S.of(context).appTitle,
       routerConfig: _appRouter.config(reevaluateListenable: getIt<NavigationStateUpdater>()),
       theme: AppTheme.light,
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
     );
   }
 }

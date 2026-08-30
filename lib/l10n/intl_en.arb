@@ -1,0 +1,204 @@
+{
+  "@@locale": "en",
+  "appTitle": "GMS",
+  "navMap": "Map",
+  "navFriends": "Friends",
+  "navProfile": "Profile",
+  "comingSoon": "Coming soon",
+  "back": "Back",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Retry",
+  "loading": "Loading…",
+  "message": "Message",
+  "accept": "Accept",
+  "decline": "Decline",
+  "logOut": "Log Out",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "openSettings": "Open Settings",
+  "openSettingsLower": "Open settings",
+  "notNow": "Not now",
+  "userFallback": "User {id}",
+  "@userFallback": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{minutes} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{hours}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{days}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMeters": "{meters} m",
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKilometers": "{kilometers} km",
+  "@distanceKilometers": {
+    "placeholders": {
+      "kilometers": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcomeBack": "Welcome back",
+  "authCreateAccount": "Create account",
+  "authResetPassword": "Reset password",
+  "authSubtitleLogin": "Stay close to the people you love",
+  "authSubtitleSignup": "Share your location with friends",
+  "authSubtitleForgot": "We'll send you a reset link",
+  "authFullName": "Full name",
+  "authEmailOrPhone": "Email or phone number",
+  "authPassword": "Password",
+  "authForgotPassword": "Forgot password?",
+  "authSignIn": "Sign In",
+  "authCreateAccountButton": "Create Account",
+  "authSendResetLink": "Send Reset Link",
+  "authCheckInbox": "Check your inbox",
+  "authResetLinkSent": "We sent a password reset link to {login}",
+  "@authResetLinkSent": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryOptimizationTitle": "Disable battery optimization",
+  "batteryOptimizationBody": "Battery optimization can pause background location updates. Turn it off for this app so friends keep seeing you.",
+  "locationNeededTitle": "Location needed",
+  "locationNeededBody": "Allow location access so friends can find you and you can see them on the map.",
+  "myProfile": "My Profile",
+  "sharingLiveLocation": "Sharing Live Location",
+  "locationSharingOff": "Location Sharing Off",
+  "friendsCanSeeYourLocation": "Friends can see your location",
+  "yourLocationIsHidden": "Your location is hidden",
+  "changeUsername": "Change username",
+  "changeUsernameHint": "This is the name friends see on the map.",
+  "username": "Username",
+  "avatarUpdated": "Avatar updated",
+  "usernameUpdated": "Username updated",
+  "settings": "Settings",
+  "account": "Account",
+  "editProfile": "Edit Profile",
+  "email": "Email",
+  "emailPlaceholder": "you@example.com",
+  "phoneNumber": "Phone Number",
+  "phonePlaceholder": "+1 (555) 000",
+  "notifications": "Notifications",
+  "friendRequests": "Friend requests",
+  "locationShares": "Location shares",
+  "messages": "Messages",
+  "privacy": "Privacy",
+  "privacySettings": "Privacy Settings",
+  "defaultMapStyle": "Default map style",
+  "mapStyleStandard": "Standard",
+  "mapStyleSatellite": "Satellite",
+  "darkMode": "Dark mode",
+  "support": "Support",
+  "helpAndSupport": "Help & Support",
+  "sendFeedback": "Send Feedback",
+  "appVersion": "GMS v{version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostMode": "Ghost Mode",
+  "ghostModeOn": "You're invisible to everyone",
+  "shareLocationWith": "Share Location With",
+  "everyone": "Everyone",
+  "everyoneDesc": "All friends and public",
+  "friendsOnly": "Friends only",
+  "friendsOnlyDesc": "Only your friends",
+  "selectedFriends": "Selected friends",
+  "selectedFriendsDesc": "Choose who can see you",
+  "preciseLocation": "Precise location",
+  "temporarySharing": "Temporary sharing",
+  "stopSharingAfter": "Stop sharing after",
+  "duration30m": "30m",
+  "duration1h": "1h",
+  "duration2h": "2h",
+  "duration8h": "8h",
+  "blockedUsers": "Blocked Users",
+  "friends": "Friends",
+  "noFriendsYet": "No friends yet",
+  "noFriendsFound": "No friends found for \"{query}\"",
+  "@noFriendsFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "incoming": "Incoming",
+  "noIncomingRequests": "No incoming requests",
+  "outgoing": "Outgoing",
+  "noOutgoingRequests": "No outgoing requests",
+  "searchFriends": "Search friends...",
+  "addFriend": "Add friend",
+  "addFriendHint": "Enter their login to send a friend request.",
+  "friendLogin": "Friend login",
+  "sendRequest": "Send request",
+  "canSeeYourLocation": "Can see your location",
+  "locationHiddenFromThem": "Location hidden from them",
+  "friendRequestSent": "Friend request sent",
+  "friendRequestAccepted": "Friend request accepted",
+  "friendRequestDeclined": "Friend request declined",
+  "friendRequestCancelled": "Friend request cancelled",
+  "locationShared": "Location shared",
+  "locationSharingStopped": "Location sharing stopped",
+  "openStreetMapContributors": "OpenStreetMap contributors",
+  "friendsOnMap": "{count, plural, =0{No friends on the map} =1{1 friend on the map} other{{count} friends on the map}}",
+  "@friendsOnMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharingLiveLocationStatus": "Sharing live location",
+  "away": "away",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "navigate": "Navigate",
+  "locationHistory": "Location history",
+  "noLocationHistory": "No location history yet",
+  "sayHelloTo": "Say hello to {name}",
+  "@sayHelloTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

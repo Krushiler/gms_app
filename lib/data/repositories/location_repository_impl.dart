@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -30,6 +31,7 @@ class LocationRepositoryImpl implements LocationRepository {
     if (Platform.isAndroid) {
       final token = _authStorage.value;
       if (token == null || token.isEmpty) return;
+      log('setupLocationWorker');
       await getIt<MethodChannel>().invokeMethod('setupLocationWorker', <String, dynamic>{
         'token': token,
         'baseUrl': Config.baseUrl,

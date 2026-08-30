@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/domain/models.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/screens/chat/chat_screen.dart';
 import 'package:gms_app/presentation/screens/friends/bloc/friends_bloc.dart';
+import 'package:gms_app/presentation/screens/location_history/location_history_screen.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
 import 'package:gms_app/presentation/widgets/app_avatar.dart';
@@ -48,6 +50,7 @@ class _FriendsWidgetState extends State<FriendsWidget> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom + 72;
+    final s = S.of(context);
 
     return BlocListener<FriendsBloc, FriendsState>(
       listenWhen: (previous, current) => previous.feedback != current.feedback && current.feedback != null,
@@ -78,9 +81,9 @@ class _FriendsWidgetState extends State<FriendsWidget> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         ..._section(
-                          title: 'Friends',
+                          title: s.friends,
                           state: state.friends,
-                          emptyLabel: query.isEmpty ? 'No friends yet' : 'No friends found for "$query"',
+                          emptyLabel: query.isEmpty ? s.noFriendsYet : s.noFriendsFound(query),
                           filter: _filter,
                           tileBuilder: (user) => _FriendTile(
                             friend: user,
@@ -88,16 +91,16 @@ class _FriendsWidgetState extends State<FriendsWidget> {
                           ),
                         ),
                         ..._section(
-                          title: 'Incoming',
+                          title: s.incoming,
                           state: state.incomingFriends,
-                          emptyLabel: 'No incoming requests',
+                          emptyLabel: s.noIncomingRequests,
                           filter: _filter,
                           tileBuilder: (user) => _IncomingTile(user: user, isLoading: state.actingOnUserId == user.id),
                         ),
                         ..._section(
-                          title: 'Outgoing',
+                          title: s.outgoing,
                           state: state.outgoingFriends,
-                          emptyLabel: 'No outgoing requests',
+                          emptyLabel: s.noOutgoingRequests,
                           filter: _filter,
                           tileBuilder: (user) => _OutgoingTile(user: user, isLoading: state.actingOnUserId == user.id),
                         ),
@@ -184,6 +187,7 @@ class _FriendsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 16),
       decoration: const BoxDecoration(
@@ -194,7 +198,7 @@ class _FriendsHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Friends', style: Theme.of(context).textTheme.displaySmall)),
+              Expanded(child: Text(s.friends, style: Theme.of(context).textTheme.displaySmall)),
               Container(
                 width: 38,
                 height: 38,
@@ -214,10 +218,10 @@ class _FriendsHeader extends StatelessWidget {
               controller: controller,
               onChanged: onSearch,
               style: GoogleFonts.inter(fontSize: 14, color: AppColors.text),
-              decoration: const InputDecoration(
-                hintText: 'Search friends...',
-                prefixIcon: Icon(Icons.search_rounded, color: AppColors.slate400, size: 20),
-                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: InputDecoration(
+                hintText: s.searchFriends,
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.slate400, size: 20),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 isDense: true,
               ),
             ),
@@ -254,6 +258,7 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final s = S.of(context);
 
     return BlocBuilder<FriendsBloc, FriendsState>(
       builder: (context, state) {
@@ -272,12 +277,12 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Add friend',
+                s.addFriend,
                 style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.text),
               ),
               const SizedBox(height: 8),
               Text(
-                'Enter their login to send a friend request.',
+                s.addFriendHint,
                 style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted),
               ),
               const SizedBox(height: 20),
@@ -287,14 +292,14 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _sendRequest(),
                 style: GoogleFonts.inter(fontSize: 14, color: AppColors.text),
-                decoration: const InputDecoration(
-                  hintText: 'Friend login',
-                  prefixIcon: Icon(Icons.alternate_email_rounded, color: AppColors.slate400, size: 20),
+                decoration: InputDecoration(
+                  hintText: s.friendLogin,
+                  prefixIcon: const Icon(Icons.alternate_email_rounded, color: AppColors.slate400, size: 20),
                 ),
               ),
               const SizedBox(height: 20),
               GradientButton(
-                label: 'Send request',
+                label: s.sendRequest,
                 loading: state.isSendingInvite,
                 onPressed: _sendRequest,
                 icon: Icons.send_rounded,
@@ -347,32 +352,87 @@ class _FriendTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: _UserInfoRow(
-              user: friend,
-              subtitle: friend.locationShared ? 'Can see your location' : 'Location hidden from them',
-            ),
-          ),
-          IconButton(
-            tooltip: 'Message',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => ChatScreen(friend: friend)),
-            ),
-            icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
-          ),
-          if (isLoading)
-            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-          else
-            Switch(
-              value: friend.locationShared,
-              onChanged: (share) => context.read<FriendsBloc>().add(
-                FriendsEvent.locationSharingToggled(userId: friend.id, share: share),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => LocationHistoryScreen(friend: friend)),
+              ),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: _UserInfoRow(user: friend),
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ChatScreen(friend: friend)),
+              ),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        s.message,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.text,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.slate400, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.location_on_outlined,
+                  color: friend.locationShared ? AppColors.primary : AppColors.slate400,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    friend.locationShared ? s.canSeeYourLocation : s.locationHiddenFromThem,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+                if (isLoading)
+                  const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                else
+                  Switch(
+                    value: friend.locationShared,
+                    onChanged: (share) => context.read<FriendsBloc>().add(
+                      FriendsEvent.locationSharingToggled(userId: friend.id, share: share),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -387,6 +447,7 @@ class _IncomingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
       child: Column(
@@ -401,7 +462,7 @@ class _IncomingTile extends StatelessWidget {
                   onPressed: isLoading
                       ? null
                       : () => context.read<FriendsBloc>().add(FriendsEvent.friendRequestRejected(user.id)),
-                  child: Text('Decline', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+                  child: Text(s.decline, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -416,7 +477,7 @@ class _IncomingTile extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : Text('Accept', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+                      : Text(s.accept, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
                 ),
               ),
             ],
@@ -435,6 +496,7 @@ class _OutgoingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
       child: Row(
@@ -447,7 +509,7 @@ class _OutgoingTile extends StatelessWidget {
             child: isLoading
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : Text(
-                    'Cancel',
+                    s.cancel,
                     style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.danger),
                   ),
           ),

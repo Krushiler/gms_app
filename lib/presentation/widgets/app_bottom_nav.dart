@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -10,15 +11,15 @@ class AppBottomNav extends StatelessWidget {
 
   const AppBottomNav({super.key, required this.currentIndex, required this.onTap});
 
-  static const _items = [
-    (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'Map'),
-    (icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'Friends'),
-    (icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final s = S.of(context);
+    final items = [
+      (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: s.navMap),
+      (icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: s.navFriends),
+      (icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: s.navProfile),
+    ];
 
     return ClipRect(
       child: BackdropFilter(
@@ -32,12 +33,12 @@ class AppBottomNav extends StatelessWidget {
           ),
           child: Row(
             children: [
-              for (var i = 0; i < _items.length; i++)
+              for (var i = 0; i < items.length; i++)
                 Expanded(
                   child: _NavItem(
-                    icon: _items[i].icon,
-                    activeIcon: _items[i].activeIcon,
-                    label: _items[i].label,
+                    icon: items[i].icon,
+                    activeIcon: items[i].activeIcon,
+                    label: items[i].label,
                     active: currentIndex == i,
                     onTap: () => onTap(i),
                   ),

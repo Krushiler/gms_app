@@ -7,7 +7,8 @@ import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import ru.powerofpoint.gms_app.work_manager.LocationSyncWorkManager
+import ru.powerofpoint.gms_app.location.LocationSyncForegroundService
+import ru.powerofpoint.gms_app.location.LocationSyncPreferences
 
 class MainActivity : FlutterActivity() {
     private val channelName = "ru.powerofpoint.gms_app/platform"
@@ -28,15 +29,12 @@ class MainActivity : FlutterActivity() {
                             )
                             return@setMethodCallHandler
                         }
-                        LocationSyncWorkManager.enqueue(
-                            context = applicationContext,
-                            token = token,
-                            baseUrl = baseUrl,
-                        )
+                        LocationSyncPreferences(applicationContext).saveAndEnable(token, baseUrl)
+                        LocationSyncForegroundService.start(applicationContext)
                         result.success(null)
                     }
                     "cancelLocationWorker" -> {
-                        LocationSyncWorkManager.cancel(applicationContext)
+                        LocationSyncForegroundService.stop(applicationContext)
                         result.success(null)
                     }
                     "isBatteryOptimizationEnabled" -> {
@@ -51,7 +49,6 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    /** True when the system may restrict the app in the background (not exempt). */
     private fun isBatteryOptimizationEnabled(): Boolean {
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
         return !powerManager.isIgnoringBatteryOptimizations(packageName)

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gms_app/di/di.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/widgets/gradient_button.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -70,8 +71,18 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   }
 
   Future<void> _onAlwaysGranted() async {
+    await _requestNotificationPermission();
     widget.onPermissionGrantedAlways();
-    await _maybePromptBatteryOptimization();
+    // await _maybePromptBatteryOptimization();
+  }
+
+  Future<void> _requestNotificationPermission() async {
+    if (!Platform.isAndroid) return;
+
+    final status = await Permission.notification.status;
+    if (status.isGranted || status.isPermanentlyDenied) return;
+
+    await Permission.notification.request();
   }
 
   Future<void> _maybePromptBatteryOptimization() async {
@@ -86,6 +97,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
     await showDialog<void>(
       context: context,
       builder: (context) {
+        final s = S.of(context);
         return Dialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Padding(
@@ -104,19 +116,19 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Disable battery optimization',
+                  s.batteryOptimizationTitle,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Battery optimization can pause background location updates. Turn it off for this app so friends keep seeing you.',
+                  s.batteryOptimizationBody,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted, height: 1.5),
                 ),
                 const SizedBox(height: 20),
                 GradientButton(
-                  label: 'Open settings',
+                  label: s.openSettingsLower,
                   icon: Icons.settings_rounded,
                   onPressed: () async {
                     Navigator.of(context).pop();
@@ -127,7 +139,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(
-                    'Not now',
+                    s.notNow,
                     style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.muted),
                   ),
                 ),
@@ -152,6 +164,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Stack(
       children: [
         widget.child,
@@ -181,18 +194,18 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'Location needed',
+                            s.locationNeededTitle,
                             style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Allow location access so friends can find you and you can see them on the map.',
+                            s.locationNeededBody,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted, height: 1.5),
                           ),
                           const SizedBox(height: 20),
                           GradientButton(
-                            label: 'Open Settings',
+                            label: s.openSettings,
                             icon: Icons.settings_rounded,
                             onPressed: openAppSettings,
                           ),

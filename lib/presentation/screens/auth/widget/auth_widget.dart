@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/navigation/app_router.gr.dart';
 import 'package:gms_app/presentation/screens/auth/bloc/bloc/auth_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
@@ -33,24 +34,25 @@ class _AuthWidgetState extends State<AuthWidget> {
     super.dispose();
   }
 
-  String get _title => switch (mode) {
-    _AuthMode.login => 'Welcome back',
-    _AuthMode.signup => 'Create account',
-    _AuthMode.forgot => 'Reset password',
+  String _title(S s) => switch (mode) {
+    _AuthMode.login => s.authWelcomeBack,
+    _AuthMode.signup => s.authCreateAccount,
+    _AuthMode.forgot => s.authResetPassword,
   };
 
-  String get _subtitle => switch (mode) {
-    _AuthMode.login => 'Stay close to the people you love',
-    _AuthMode.signup => 'Share your location with friends',
-    _AuthMode.forgot => "We'll send you a reset link",
+  String _subtitle(S s) => switch (mode) {
+    _AuthMode.login => s.authSubtitleLogin,
+    _AuthMode.signup => s.authSubtitleSignup,
+    _AuthMode.forgot => s.authSubtitleForgot,
   };
 
   void _showComingSoon() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).comingSoon)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return MultiBlocListener(
       listeners: [
         BlocListener<AuthBloc, AuthState>(
@@ -98,7 +100,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                               resetSent = false;
                             }),
                             icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                            label: Text('Back', style: GoogleFonts.dmSans(fontWeight: FontWeight.w500, fontSize: 15)),
+                            label: Text(s.back, style: GoogleFonts.dmSans(fontWeight: FontWeight.w500, fontSize: 15)),
                             style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
                           ),
                         )
@@ -107,9 +109,9 @@ class _AuthWidgetState extends State<AuthWidget> {
                       const SizedBox(height: 24),
                       _Logo(),
                       const SizedBox(height: 18),
-                      Text(_title, style: Theme.of(context).textTheme.displaySmall, textAlign: TextAlign.center),
+                      Text(_title(s), style: Theme.of(context).textTheme.displaySmall, textAlign: TextAlign.center),
                       const SizedBox(height: 8),
-                      Text(_subtitle, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+                      Text(_subtitle(s), style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
                       const SizedBox(height: 32),
                       if (mode == _AuthMode.signup)
                         Padding(
@@ -117,7 +119,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                           child: TextField(
                             controller: nameController,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(hintText: 'Full name'),
+                            decoration: InputDecoration(hintText: s.authFullName),
                           ),
                         ),
                       if (mode != _AuthMode.forgot || !resetSent) ...[
@@ -125,7 +127,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                           controller: loginController,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: mode == _AuthMode.forgot ? TextInputAction.done : TextInputAction.next,
-                          decoration: const InputDecoration(hintText: 'Email or phone number'),
+                          decoration: InputDecoration(hintText: s.authEmailOrPhone),
                         ),
                         if (mode != _AuthMode.forgot) ...[
                           const SizedBox(height: 14),
@@ -135,7 +137,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                             textInputAction: TextInputAction.done,
                             onSubmitted: (_) => _submit(state),
                             decoration: InputDecoration(
-                              hintText: 'Password',
+                              hintText: s.authPassword,
                               suffixIcon: IconButton(
                                 onPressed: () => setState(() => isPasswordVisible = !isPasswordVisible),
                                 icon: Icon(
@@ -157,7 +159,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                                 visualDensity: VisualDensity.compact,
                               ),
                               child: Text(
-                                'Forgot password?',
+                                s.authForgotPassword,
                                 style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500),
                               ),
                             ),
@@ -166,9 +168,9 @@ class _AuthWidgetState extends State<AuthWidget> {
                           const SizedBox(height: 18),
                         GradientButton(
                           label: switch (mode) {
-                            _AuthMode.login => 'Sign In',
-                            _AuthMode.signup => 'Create Account',
-                            _AuthMode.forgot => 'Send Reset Link',
+                            _AuthMode.login => s.authSignIn,
+                            _AuthMode.signup => s.authCreateAccountButton,
+                            _AuthMode.forgot => s.authSendResetLink,
                           },
                           loading: state.isLoading,
                           onPressed: () => _submit(state),
@@ -180,10 +182,10 @@ class _AuthWidgetState extends State<AuthWidget> {
                             children: [
                               const Text('📬', style: TextStyle(fontSize: 48)),
                               const SizedBox(height: 16),
-                              Text('Check your inbox', style: Theme.of(context).textTheme.headlineSmall),
+                              Text(s.authCheckInbox, style: Theme.of(context).textTheme.headlineSmall),
                               const SizedBox(height: 8),
                               Text(
-                                'We sent a password reset link to ${loginController.text}',
+                                s.authResetLinkSent(loginController.text),
                                 style: Theme.of(context).textTheme.bodyMedium,
                                 textAlign: TextAlign.center,
                               ),

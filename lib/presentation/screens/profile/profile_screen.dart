@@ -5,9 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gms_app/di/di.dart';
 import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/use_cases/logout_use_case.dart';
+import 'package:gms_app/generated/l10n.dart';
 import 'package:gms_app/presentation/screens/profile/bloc/profile_bloc.dart';
-import 'package:gms_app/presentation/screens/profile/privacy_screen.dart';
-import 'package:gms_app/presentation/screens/profile/settings_screen.dart';
 import 'package:gms_app/presentation/screens/root/bloc/location_sync/location_sync_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/util/user_style.dart';
@@ -34,6 +33,7 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom + 88;
     final sharing = context.watch<LocationSyncBloc>().state.isSyncing;
+    final s = S.of(context);
 
     return MultiBlocListener(
       listeners: [
@@ -59,7 +59,7 @@ class _ProfileView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('My Profile', style: Theme.of(context).textTheme.displaySmall),
+                  Text(s.myProfile, style: Theme.of(context).textTheme.displaySmall),
                   const SizedBox(height: 20),
                   BlocBuilder<ProfileBloc, ProfileState>(
                     builder: (context, state) {
@@ -145,7 +145,7 @@ class _ProfileView extends StatelessWidget {
                                     children: [
                                       Flexible(
                                         child: Text(
-                                          user?.displayName ?? 'Loading…',
+                                          user?.displayName ?? s.loading,
                                           style: GoogleFonts.dmSans(
                                             fontSize: 20,
                                             fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class _ProfileView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                sharing ? 'Sharing Live Location' : 'Location Sharing Off',
+                                sharing ? s.sharingLiveLocation : s.locationSharingOff,
                                 style: GoogleFonts.dmSans(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -203,7 +203,7 @@ class _ProfileView extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                sharing ? 'Friends can see your location' : 'Your location is hidden',
+                                sharing ? s.friendsCanSeeYourLocation : s.yourLocationIsHidden,
                                 style: GoogleFonts.inter(fontSize: 12, color: AppColors.muted),
                               ),
                             ],
@@ -221,7 +221,7 @@ class _ProfileView extends StatelessWidget {
                 children: [
                   MenuRow(
                     icon: Icons.badge_outlined,
-                    label: 'Change username',
+                    label: s.changeUsername,
                     onTap: () {
                       final user = switch (context.read<ProfileBloc>().state.user) {
                         SuccessDataState<User>(:final data) => data,
@@ -233,30 +233,8 @@ class _ProfileView extends StatelessWidget {
                   ),
                   const HairlineDivider(),
                   MenuRow(
-                    icon: Icons.notifications_none_rounded,
-                    label: 'Notifications',
-                    onTap: () => _comingSoon(context),
-                  ),
-                  const HairlineDivider(),
-                  MenuRow(
-                    icon: Icons.shield_outlined,
-                    label: 'Privacy',
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
-                  ),
-                  const HairlineDivider(),
-                  MenuRow(
-                    icon: Icons.map_outlined,
-                    label: 'Map Preferences',
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
-                  ),
-                  const HairlineDivider(),
-                  MenuRow(icon: Icons.help_outline_rounded, label: 'Help & Support', onTap: () => _comingSoon(context)),
-                  const HairlineDivider(),
-                  MenuRow(
                     icon: Icons.logout_rounded,
-                    label: 'Log Out',
+                    label: s.logOut,
                     danger: true,
                     onTap: () => getIt<LogoutUseCase>().call(),
                   ),
@@ -295,6 +273,7 @@ class _ProfileView extends StatelessWidget {
   }
 
   Future<ImageSource?> _chooseImageSource(BuildContext context) {
+    final s = S.of(context);
     return showModalBottomSheet<ImageSource>(
       context: context,
       showDragHandle: true,
@@ -305,12 +284,12 @@ class _ProfileView extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Camera'),
+                title: Text(s.camera),
                 onTap: () => Navigator.of(context).pop(ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Gallery'),
+                title: Text(s.gallery),
                 onTap: () => Navigator.of(context).pop(ImageSource.gallery),
               ),
             ],
@@ -327,10 +306,6 @@ class _ProfileView extends StatelessWidget {
     if (lower.endsWith('.webp')) return 'image/webp';
     if (lower.endsWith('.gif')) return 'image/gif';
     return null;
-  }
-
-  void _comingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon')));
   }
 }
 
@@ -366,6 +341,7 @@ class _ChangeUsernameSheetState extends State<_ChangeUsernameSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final s = S.of(context);
 
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
@@ -384,12 +360,12 @@ class _ChangeUsernameSheetState extends State<_ChangeUsernameSheet> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Change username',
+                s.changeUsername,
                 style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.text),
               ),
               const SizedBox(height: 8),
               Text(
-                'This is the name friends see on the map.',
+                s.changeUsernameHint,
                 style: GoogleFonts.inter(fontSize: 14, color: AppColors.muted),
               ),
               const SizedBox(height: 20),
@@ -399,14 +375,14 @@ class _ChangeUsernameSheetState extends State<_ChangeUsernameSheet> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _save(),
                 style: GoogleFonts.inter(fontSize: 14, color: AppColors.text),
-                decoration: const InputDecoration(
-                  hintText: 'Username',
-                  prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.slate400, size: 20),
+                decoration: InputDecoration(
+                  hintText: s.username,
+                  prefixIcon: const Icon(Icons.person_outline_rounded, color: AppColors.slate400, size: 20),
                 ),
               ),
               const SizedBox(height: 20),
               GradientButton(
-                label: 'Save',
+                label: s.save,
                 loading: state.isUpdatingUsername,
                 onPressed: _save,
                 icon: Icons.check_rounded,
