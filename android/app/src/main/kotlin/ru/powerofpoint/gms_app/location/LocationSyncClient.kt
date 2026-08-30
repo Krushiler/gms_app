@@ -1,0 +1,153 @@
+package ru.powerofpoint.gms_app.location
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.Looper
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
+
+object LocationSyncClient {
+    private const val LOCATION_TIMEOUT_MS = 30_000L
+
+    suspend fun syncOnce(context: Context, token: String, baseUrl: String): Boolean {
+        if (!hasLocationPermission(context)) return false
+
+        val location = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
+            getCurrentLocation(context)
+        } ?: return false
+
+        return try {
+            postLocation(baseUrl.trimEnd('/'), token, location)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun hasLocationPermission(context: Context): Boolean {
+        val fine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun getCurrentLocation(context: Context): Location? {
+        val appContext = context.applicationContext
+        val locationManager =
+            appContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+
+        val provider = when {
+            locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
+                LocationManager.GPS_PROVIDER
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
+                LocationManager.NETWORK_PROVIDER
+            else -> null
+        }
+
+        if (provider == null) {
+            return locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return suspendCancellableCoroutine { cont ->
+                locationManager.getCurrentLocation(
+                    provider,
+                    null,
+                    appContext.mainExecutor,
+                ) { location ->
+                    if (cont.isActive) {
+                        cont.resume(
+                            location ?: locationManager.getLastKnownLocation(provider),
+                        )
+                    }
+                }
+            }
+        }
+
+        return suspendCancellableCoroutine { cont ->
+            val resumed = AtomicBoolean(false)
+            val listener = object : android.location.LocationListener {
+                override fun onLocationChanged(location: Location) {
+                    if (resumed.compareAndSet(false, true)) {
+                        locationManager.removeUpdates(this)
+                        if (cont.isActive) cont.resume(location)
+                    }
+                }
+
+                override fun onProviderEnabled(provider: String) = Unit
+
+                override fun onProviderDisabled(provider: String) {
+                    if (resumed.compareAndSet(false, true)) {
+                        locationManager.removeUpdates(this)
+                        if (cont.isActive) {
+                            cont.resume(locationManager.getLastKnownLocation(provider))
+                        }
+                    }
+                }
+            }
+
+            cont.invokeOnCancellation {
+                locationManager.removeUpdates(listener)
+            }
+
+            try {
+                locationManager.requestLocationUpdates(
+                    provider,
+                    0L,
+                    0f,
+                    listener,
+                    Looper.getMainLooper(),
+                )
+            } catch (_: Exception) {
+                if (resumed.compareAndSet(false, true) && cont.isActive) {
+                    cont.resume(locationManager.getLastKnownLocation(provider))
+                }
+            }
+        }
+    }
+
+    private fun postLocation(baseUrl: String, token: String, location: Location): Boolean {
+        val url = URL("$baseUrl/users/location")
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15_000
+            readTimeout = 15_000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $token")
+        }
+
+        return try {
+            val body = JSONObject()
+                .put("latitude", location.latitude)
+                .put("longitude", location.longitude)
+                .toString()
+
+            connection.outputStream.use { output ->
+                output.write(body.toByteArray(Charsets.UTF_8))
+            }
+
+            connection.responseCode in 200..299
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
