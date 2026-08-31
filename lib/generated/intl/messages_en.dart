@@ -51,14 +51,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "addFriendHint": MessageLookupByLibrary.simpleMessage(
       "Enter their login to send a friend request.",
     ),
-    "appTitle": MessageLookupByLibrary.simpleMessage("GMS"),
-    "appVersion": m0,
     "appOutdatedBody": MessageLookupByLibrary.simpleMessage(
       "A new version of GMS is available. Please download the latest version to continue using the app.",
     ),
     "appOutdatedTitle": MessageLookupByLibrary.simpleMessage("Update required"),
-    "downloadApp": MessageLookupByLibrary.simpleMessage("Download app"),
-    "downloadUpdate": MessageLookupByLibrary.simpleMessage("Download update"),
+    "appTitle": MessageLookupByLibrary.simpleMessage("GMS"),
+    "appVersion": m0,
     "authCheckInbox": MessageLookupByLibrary.simpleMessage("Check your inbox"),
     "authCreateAccount": MessageLookupByLibrary.simpleMessage("Create account"),
     "authCreateAccountButton": MessageLookupByLibrary.simpleMessage(
@@ -117,6 +115,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "distanceKilometers": m3,
     "distanceMeters": m4,
+    "downloadApp": MessageLookupByLibrary.simpleMessage("Download app"),
+    "downloadUpdate": MessageLookupByLibrary.simpleMessage("Download update"),
     "duration1h": MessageLookupByLibrary.simpleMessage("1h"),
     "duration2h": MessageLookupByLibrary.simpleMessage("2h"),
     "duration30m": MessageLookupByLibrary.simpleMessage("30m"),
@@ -197,11 +197,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "noIncomingRequests": MessageLookupByLibrary.simpleMessage(
       "No incoming requests",
     ),
-    "noOutgoingRequests": MessageLookupByLibrary.simpleMessage(
-      "No outgoing requests",
-    ),
     "noLocationHistory": MessageLookupByLibrary.simpleMessage(
       "No location history yet",
+    ),
+    "noOutgoingRequests": MessageLookupByLibrary.simpleMessage(
+      "No outgoing requests",
     ),
     "notNow": MessageLookupByLibrary.simpleMessage("Not now"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),

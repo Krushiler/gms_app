@@ -52,14 +52,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "addFriendHint": MessageLookupByLibrary.simpleMessage(
       "Введите логин, чтобы отправить запрос в друзья.",
     ),
-    "appTitle": MessageLookupByLibrary.simpleMessage("GMS"),
-    "appVersion": m0,
     "appOutdatedBody": MessageLookupByLibrary.simpleMessage(
       "Доступна новая версия GMS. Скачайте последнюю версию, чтобы продолжить пользоваться приложением.",
     ),
-    "appOutdatedTitle": MessageLookupByLibrary.simpleMessage("Требуется обновление"),
-    "downloadApp": MessageLookupByLibrary.simpleMessage("Скачать приложение"),
-    "downloadUpdate": MessageLookupByLibrary.simpleMessage("Скачать обновление"),
+    "appOutdatedTitle": MessageLookupByLibrary.simpleMessage(
+      "Требуется обновление",
+    ),
+    "appTitle": MessageLookupByLibrary.simpleMessage("GMS"),
+    "appVersion": m0,
     "authCheckInbox": MessageLookupByLibrary.simpleMessage("Проверьте почту"),
     "authCreateAccount": MessageLookupByLibrary.simpleMessage(
       "Создать аккаунт",
@@ -120,6 +120,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "distanceKilometers": m3,
     "distanceMeters": m4,
+    "downloadApp": MessageLookupByLibrary.simpleMessage("Скачать приложение"),
+    "downloadUpdate": MessageLookupByLibrary.simpleMessage(
+      "Скачать обновление",
+    ),
     "duration1h": MessageLookupByLibrary.simpleMessage("1ч"),
     "duration2h": MessageLookupByLibrary.simpleMessage("2ч"),
     "duration30m": MessageLookupByLibrary.simpleMessage("30м"),
@@ -208,11 +212,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "noIncomingRequests": MessageLookupByLibrary.simpleMessage(
       "Нет входящих запросов",
     ),
-    "noOutgoingRequests": MessageLookupByLibrary.simpleMessage(
-      "Нет исходящих запросов",
-    ),
     "noLocationHistory": MessageLookupByLibrary.simpleMessage(
       "Истории геолокации пока нет",
+    ),
+    "noOutgoingRequests": MessageLookupByLibrary.simpleMessage(
+      "Нет исходящих запросов",
     ),
     "notNow": MessageLookupByLibrary.simpleMessage("Не сейчас"),
     "notifications": MessageLookupByLibrary.simpleMessage("Уведомления"),
