@@ -17,6 +17,7 @@ import 'package:gms_app/presentation/widgets/friend_pin.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:gms_app/config.dart' as app_config;
 
 class LocationHistoryWidget extends StatefulWidget {
   const LocationHistoryWidget({super.key});
@@ -30,7 +31,7 @@ class _LocationHistoryWidgetState extends State<LocationHistoryWidget> with Tick
   var _mapReady = false;
   late final mapPointAnimator = MapPointAnimator<int>(vsync: this);
 
-  static const _tiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+  static const _tiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${app_config.Config.mapKey}';
 
   @override
   void dispose() {

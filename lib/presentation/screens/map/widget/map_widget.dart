@@ -18,6 +18,7 @@ import 'package:gms_app/presentation/widgets/location_permission_watcher.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:gms_app/config.dart' as app_config;
 
 class MapWidget extends StatefulWidget {
   const MapWidget({super.key});
@@ -35,9 +36,9 @@ class _MapWidgetState extends State<MapWidget> with WidgetsBindingObserver, Tick
   bool searchOpen = false;
   String searchText = '';
 
-  static const _standardTiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+  static const _standardTiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${app_config.Config.mapKey}';
   static const _satelliteTiles =
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?key=${app_config.Config.mapKey}';
 
   bool isGrantedAlways = false;
 

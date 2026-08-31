@@ -37,6 +37,8 @@ design/
 *.gr.dart
 *.freezed.dart
 lib/di/di.config.dart
+configs/production.json
+deploy/
 
 # Symbolication related
 app.*.symbols
