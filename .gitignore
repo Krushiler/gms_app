@@ -36,7 +36,7 @@ design/
 *.g.dart
 *.gr.dart
 *.freezed.dart
-*.config.dart
+lib/di/di.config.dart
 
 # Symbolication related
 app.*.symbols
