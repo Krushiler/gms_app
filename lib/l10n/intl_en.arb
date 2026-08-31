@@ -133,6 +133,10 @@
       }
     }
   },
+  "appOutdatedTitle": "Update required",
+  "appOutdatedBody": "A new version of GMS is available. Please download the latest version to continue using the app.",
+  "downloadUpdate": "Download update",
+  "downloadApp": "Download app",
   "ghostMode": "Ghost Mode",
   "ghostModeOn": "You're invisible to everyone",
   "shareLocationWith": "Share Location With",

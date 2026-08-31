@@ -6,6 +6,7 @@ import 'package:gms_app/presentation/navigation/app_router.gr.dart';
 import 'package:gms_app/presentation/screens/auth/bloc/bloc/auth_bloc.dart';
 import 'package:gms_app/presentation/theme/app_colors.dart';
 import 'package:gms_app/presentation/widgets/gradient_button.dart';
+import 'package:gms_app/presentation/widgets/web_download_button.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 enum _AuthMode { login, signup, forgot }
@@ -175,6 +176,7 @@ class _AuthWidgetState extends State<AuthWidget> {
                           loading: state.isLoading,
                           onPressed: () => _submit(state),
                         ),
+                        if (mode == _AuthMode.login) const WebDownloadOutlineButton(),
                       ] else
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 24),

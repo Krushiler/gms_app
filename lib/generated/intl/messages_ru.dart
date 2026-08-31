@@ -54,6 +54,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appTitle": MessageLookupByLibrary.simpleMessage("GMS"),
     "appVersion": m0,
+    "appOutdatedBody": MessageLookupByLibrary.simpleMessage(
+      "Доступна новая версия GMS. Скачайте последнюю версию, чтобы продолжить пользоваться приложением.",
+    ),
+    "appOutdatedTitle": MessageLookupByLibrary.simpleMessage("Требуется обновление"),
+    "downloadApp": MessageLookupByLibrary.simpleMessage("Скачать приложение"),
+    "downloadUpdate": MessageLookupByLibrary.simpleMessage("Скачать обновление"),
     "authCheckInbox": MessageLookupByLibrary.simpleMessage("Проверьте почту"),
     "authCreateAccount": MessageLookupByLibrary.simpleMessage(
       "Создать аккаунт",

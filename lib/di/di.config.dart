@@ -35,6 +35,11 @@ import 'package:gms_app/domain/repositories/chat_repository.dart' as _i634;
 import 'package:gms_app/domain/repositories/friends_repository.dart' as _i437;
 import 'package:gms_app/domain/repositories/location_repository.dart' as _i928;
 import 'package:gms_app/domain/use_cases/logout_use_case.dart' as _i714;
+import 'package:gms_app/data/app_info.dart' as _i1053;
+import 'package:gms_app/data/storage/is_app_outdated_storage.dart' as _i1061;
+import 'package:gms_app/di/modules/app_module.dart' as _i1055;
+import 'package:gms_app/presentation/navigation/guards/app_outdated_guard.dart'
+    as _i1063;
 import 'package:gms_app/presentation/navigation/guards/auth_guard.dart'
     as _i852;
 import 'package:gms_app/presentation/navigation/navigation_state_updater.dart'
@@ -53,6 +58,7 @@ extension GetItInjectableX on _i174.GetIt {
     final platformModule = _$PlatformModule();
     final storageModule = _$StorageModule();
     final apiModule = _$ApiModule();
+    final appModule = _$AppModule();
     gh.factory<_i281.MethodChannel>(() => platformModule.platformChannel);
     gh.singleton<_i472.MessageRecievedEventBus>(
       () => _i472.MessageRecievedEventBus(),
@@ -60,6 +66,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i686.AppDatabase>(() => _i686.AppDatabase());
     gh.singleton<_i953.FriendsLocationsStorage>(
       () => _i953.FriendsLocationsStorage(),
+    );
+    gh.singleton<_i1061.IsAppOutdatedStorage>(
+      () => _i1061.IsAppOutdatedStorage(),
     );
     gh.singleton<_i180.WsClient>(() => _i180.WsClient());
     gh.singleton<_i558.FlutterSecureStorage>(
@@ -71,16 +80,32 @@ extension GetItInjectableX on _i174.GetIt {
       );
       return i.preInit().then((_) => i);
     }, preResolve: true);
+    await gh.singletonAsync<_i1053.AppInfo>(
+      () => appModule.appInfo(),
+      preResolve: true,
+    );
     gh.singleton<_i768.WsApi>(
       () => _i768.WsApi(gh<_i180.WsClient>(), gh<_i350.AuthStorage>())..init(),
     );
     gh.singleton<_i884.NavigationStateUpdater>(
-      () => _i884.NavigationStateUpdater(gh<_i350.AuthStorage>()),
+      () => _i884.NavigationStateUpdater(
+        gh<_i350.AuthStorage>(),
+        gh<_i1061.IsAppOutdatedStorage>(),
+      ),
+    );
+    gh.singleton<_i1063.AppOutdatedGuard>(
+      () => _i1063.AppOutdatedGuard(gh<_i884.NavigationStateUpdater>()),
     );
     gh.singleton<_i852.AuthGuard>(
       () => _i852.AuthGuard(gh<_i884.NavigationStateUpdater>()),
     );
-    gh.singleton<_i361.Dio>(() => apiModule.dio(gh<_i350.AuthStorage>()));
+    gh.singleton<_i361.Dio>(
+      () => apiModule.dio(
+        gh<_i350.AuthStorage>(),
+        gh<_i1061.IsAppOutdatedStorage>(),
+        gh<_i1053.AppInfo>(),
+      ),
+    );
     gh.singleton<_i204.GmsApi>(() => apiModule.gmsApi(gh<_i361.Dio>()));
     gh.singleton<_i634.ChatRepository>(
       () => _i1017.ChatRepositoryImpl(
@@ -127,3 +152,5 @@ class _$PlatformModule extends _i441.PlatformModule {}
 class _$StorageModule extends _i874.StorageModule {}
 
 class _$ApiModule extends _i546.ApiModule {}
+
+class _$AppModule extends _i1055.AppModule {}

@@ -13,6 +13,7 @@ import 'package:gms_app/presentation/util/user_style.dart';
 import 'package:gms_app/presentation/widgets/app_avatar.dart';
 import 'package:gms_app/presentation/widgets/gradient_button.dart';
 import 'package:gms_app/presentation/widgets/section_card.dart';
+import 'package:gms_app/presentation/widgets/web_download_button.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -231,6 +232,14 @@ class _ProfileView extends StatelessWidget {
                       _showChangeUsernameSheet(context, user);
                     },
                   ),
+                  if (kIsWeb) ...[
+                    const HairlineDivider(),
+                    MenuRow(
+                      icon: Icons.download_rounded,
+                      label: s.downloadApp,
+                      onTap: launchAppDownload,
+                    ),
+                  ],
                   const HairlineDivider(),
                   MenuRow(
                     icon: Icons.logout_rounded,

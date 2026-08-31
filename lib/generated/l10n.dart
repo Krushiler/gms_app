@@ -664,6 +664,46 @@ class S {
     );
   }
 
+  /// `Update required`
+  String get appOutdatedTitle {
+    return Intl.message(
+      'Update required',
+      name: 'appOutdatedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A new version of GMS is available. Please download the latest version to continue using the app.`
+  String get appOutdatedBody {
+    return Intl.message(
+      'A new version of GMS is available. Please download the latest version to continue using the app.',
+      name: 'appOutdatedBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download update`
+  String get downloadUpdate {
+    return Intl.message(
+      'Download update',
+      name: 'downloadUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download app`
+  String get downloadApp {
+    return Intl.message(
+      'Download app',
+      name: 'downloadApp',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Ghost Mode`
   String get ghostMode {
     return Intl.message('Ghost Mode', name: 'ghostMode', desc: '', args: []);
