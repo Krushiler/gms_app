@@ -15,7 +15,13 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => 1;
 
   static QueryExecutor _openConnection() {
-    return driftDatabase(name: 'gms_app');
+    return driftDatabase(
+      name: 'gms_app',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.base.resolve('sqlite3.wasm'),
+        driftWorker: Uri.base.resolve('drift_worker.dart.js'),
+      ),
+    );
   }
 
   Future<void> upsertMessages(Iterable<ChatMessage> messages) async {

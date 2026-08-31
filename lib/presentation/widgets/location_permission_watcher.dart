@@ -1,6 +1,6 @@
-import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gms_app/di/di.dart';
@@ -31,7 +31,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   bool _batteryPromptShown = false;
 
   Future<void> checkLocationPermissionWhenInUse() async {
-    final value = await Permission.locationWhenInUse.status;
+    final value = await Permission.location.status;
     if (value.isGranted) {
       widget.onPermissionGrantedWhenInUse();
     } else if (value.isPermanentlyDenied) {
@@ -39,7 +39,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
         isRejected = true;
       });
     } else {
-      final result = await Permission.locationWhenInUse.request();
+      final result = await Permission.location.request();
       if (result.isGranted) {
         widget.onPermissionGrantedWhenInUse();
       } else {
@@ -51,6 +51,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   }
 
   Future<void> checkLocationPermissionAlways() async {
+    if (kIsWeb) return;
     final value = await Permission.locationAlways.status;
     if (value.isGranted) {
       await _onAlwaysGranted();
@@ -77,8 +78,6 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   }
 
   Future<void> _requestNotificationPermission() async {
-    if (!Platform.isAndroid) return;
-
     final status = await Permission.notification.status;
     if (status.isGranted || status.isPermanentlyDenied) return;
 
@@ -86,7 +85,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   }
 
   Future<void> _maybePromptBatteryOptimization() async {
-    if (!Platform.isAndroid || _batteryPromptShown || !mounted) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android || _batteryPromptShown || !mounted) return;
 
     final channel = getIt<MethodChannel>();
     final isOptimized = await channel.invokeMethod<bool>('isBatteryOptimizationEnabled') ?? false;

@@ -1,6 +1,6 @@
 import 'dart:developer';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:gms_app/config.dart';
@@ -28,7 +28,7 @@ class LocationRepositoryImpl implements LocationRepository {
 
   @override
   Future<void> startSyncingLocation() async {
-    if (Platform.isAndroid) {
+    if (!kIsWeb && defaultTargetPlatform == .android) {
       final token = _authStorage.value;
       if (token == null || token.isEmpty) return;
       log('setupLocationWorker');

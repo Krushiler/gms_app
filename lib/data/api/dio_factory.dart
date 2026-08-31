@@ -12,6 +12,10 @@ class DioFactory {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          options.headers["Access-Control-Allow-Origin"] = "*";
+          options.headers["Access-Control-Allow-Methods"] = "*";
+          options.headers["Access-Control-Allow-Headers"] = "*";
+          options.headers["Access-Control-Allow-Credentials"] = "true";
           final token = await authStorage.read();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';

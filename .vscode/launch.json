@@ -19,6 +19,15 @@
             "args": [
                 "--dart-define-from-file=configs/local.json"
             ]
+        },
+        {
+            "name": "gms_app web (local)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=configs/local.json",
+                "--web-browser-flag==--disable-web-security"
+            ]
         }
     ]
 }

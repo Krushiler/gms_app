@@ -30,10 +30,7 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -63,7 +60,6 @@ class DefaultFirebaseOptions {
     projectId: 'gms-app-b24e4',
     storageBucket: 'gms-app-b24e4.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBaQDnnXWOl3jw0kAKmSIXn6U2gWvvKy1s',
     appId: '1:813128927600:ios:78833990a4c96d6b56a7b5',
@@ -71,5 +67,15 @@ class DefaultFirebaseOptions {
     projectId: 'gms-app-b24e4',
     storageBucket: 'gms-app-b24e4.firebasestorage.app',
     iosBundleId: 'ru.powerofpoint.gmsApp',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyA7aGxAhPu7ePX0VoH4lsxJSet2eMYtPp4',
+    appId: '1:813128927600:web:c4d3b9b47974d11f56a7b5',
+    messagingSenderId: '813128927600',
+    projectId: 'gms-app-b24e4',
+    authDomain: 'gms-app-b24e4.firebaseapp.com',
+    storageBucket: 'gms-app-b24e4.firebasestorage.app',
+    measurementId: 'G-1JCD4DXM2P',
   );
 }
