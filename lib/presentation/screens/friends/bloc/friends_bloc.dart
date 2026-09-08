@@ -15,12 +15,12 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
 
   FriendsBloc() : super(const FriendsState()) {
     on<_Started>((event, emit) {
-      add(FriendsEvent.friendsRequested());
-      add(FriendsEvent.incomingFriendsRequested());
-      add(FriendsEvent.outgoingFriendsRequested());
+      add(FriendsEvent.friendsRequested(refresh: true));
+      add(FriendsEvent.incomingFriendsRequested(refresh: true));
+      add(FriendsEvent.outgoingFriendsRequested(refresh: true));
     });
     on<_FriendsRequested>((event, emit) async {
-      emit(state.copyWith(friends: const LoadingDataState()));
+      if (event.refresh) emit(state.copyWith(friends: const LoadingDataState()));
       try {
         final friends = await _friendsRepository.getFriends();
         emit(state.copyWith(friends: SuccessDataState(friends)));
@@ -29,7 +29,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       }
     });
     on<_IncomingFriendsRequested>((event, emit) async {
-      emit(state.copyWith(incomingFriends: const LoadingDataState()));
+      if (event.refresh) emit(state.copyWith(incomingFriends: const LoadingDataState()));
       try {
         final friends = await _friendsRepository.getIncomingFriends();
         emit(state.copyWith(incomingFriends: SuccessDataState(friends)));
@@ -38,7 +38,7 @@ class FriendsBloc extends Bloc<FriendsEvent, FriendsState> with AppBloc {
       }
     });
     on<_OutgoingFriendsRequested>((event, emit) async {
-      emit(state.copyWith(outgoingFriends: const LoadingDataState()));
+      if (event.refresh) emit(state.copyWith(outgoingFriends: const LoadingDataState()));
       try {
         final friends = await _friendsRepository.getOutgoingFriends();
         emit(state.copyWith(outgoingFriends: SuccessDataState(friends)));

@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gms_app/data/api/gms_api.dart';
 import 'package:gms_app/data/api/schemas.dart';
@@ -8,7 +9,6 @@ import 'package:gms_app/domain/models.dart';
 import 'package:gms_app/domain/models/location_log_entry.dart';
 import 'package:gms_app/domain/repositories/friends_repository.dart';
 import 'package:injectable/injectable.dart';
-import 'package:collection/collection.dart';
 
 @LazySingleton(as: FriendsRepository)
 class FriendsRepositoryImpl implements FriendsRepository {
@@ -19,15 +19,18 @@ class FriendsRepositoryImpl implements FriendsRepository {
   FriendsRepositoryImpl(this._gmsApi, this._wsApi, this._friendsLocationsStorage);
 
   @override
-  Future<List<FriendLocation>> getFriendLocations() async {
+  Future<List<FriendLocation>> getFriendLocations() => _friendsLocationsStorage.acquire(() async {
     final response = await _gmsApi.getFriendLocations();
+    _friendsLocationsStorage.write(response);
     return response;
-  }
+  });
 
   @override
-  Future<FriendLocation> getFriendLocation(int userId) {
-    return _gmsApi.getFriendLocation(userId);
-  }
+  Future<FriendLocation> getFriendLocation(int userId) => _friendsLocationsStorage.acquire(() async {
+    final location = await _gmsApi.getFriendLocation(userId);
+    _updateFriendLocation(location);
+    return location;
+  });
 
   @override
   Future<List<User>> getFriends() async {
@@ -86,29 +89,36 @@ class FriendsRepositoryImpl implements FriendsRepository {
 
   @override
   Stream<void> updateFriendsLocations() => _wsApi.watchEvents<FriendLocationUpdatedEvent>().map((event) async {
-    print('updateFriendsLocations: $event');
     try {
-      var currentLocation = _friendsLocationsStorage.value.firstWhereOrNull(
-        (location) => location.user.id == event.userId,
-      );
-
+      var currentLocation = _getFriendCachedLocation(event.userId);
       if (currentLocation != null) {
         currentLocation = currentLocation.copyWith(latitude: event.latitude, longitude: event.longitude);
-
-        _friendsLocationsStorage.write(
-          _friendsLocationsStorage.value
-              .map((location) => location.user.id == currentLocation!.user.id ? currentLocation : location)
-              .toList(),
-        );
-
-        print('currentLocation: $currentLocation');
-        print('friendsLocationsStorage: ${_friendsLocationsStorage.value}');
+        _updateFriendLocation(currentLocation);
       } else {
-        final response = await _gmsApi.getFriendLocation(event.userId);
-        _friendsLocationsStorage.write([..._friendsLocationsStorage.value, response]);
+        await _gmsApi.getFriendLocation(event.userId);
       }
     } catch (e, stackTrace) {
       debugPrintStack(label: 'updateFriendsLocations error: $e', stackTrace: stackTrace);
     }
   });
+
+  void _updateFriendLocation(FriendLocation location) {
+    final currentLocation = _friendsLocationsStorage.value.firstWhereOrNull(
+      (location) => location.user.id == location.user.id,
+    );
+
+    if (currentLocation != null) {
+      _friendsLocationsStorage.write(
+        _friendsLocationsStorage.value
+            .map((location) => location.user.id == currentLocation.user.id ? currentLocation : location)
+            .toList(),
+      );
+    } else {
+      _friendsLocationsStorage.write([..._friendsLocationsStorage.value, location]);
+    }
+  }
+
+  FriendLocation? _getFriendCachedLocation(int userId) {
+    return _friendsLocationsStorage.value.firstWhereOrNull((location) => location.user.id == userId);
+  }
 }

@@ -4,11 +4,11 @@ part of 'friends_bloc.dart';
 sealed class FriendsEvent with _$FriendsEvent {
   const factory FriendsEvent.started() = _Started;
 
-  const factory FriendsEvent.friendsRequested() = _FriendsRequested;
+  const factory FriendsEvent.friendsRequested({@Default(false) bool refresh}) = _FriendsRequested;
 
-  const factory FriendsEvent.incomingFriendsRequested() = _IncomingFriendsRequested;
+  const factory FriendsEvent.incomingFriendsRequested({@Default(false) bool refresh}) = _IncomingFriendsRequested;
 
-  const factory FriendsEvent.outgoingFriendsRequested() = _OutgoingFriendsRequested;
+  const factory FriendsEvent.outgoingFriendsRequested({@Default(false) bool refresh}) = _OutgoingFriendsRequested;
 
   const factory FriendsEvent.friendRequestSent(String friendLogin) = _FriendRequestSent;
 
