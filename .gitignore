@@ -39,6 +39,7 @@ design/
 lib/di/di.config.dart
 configs/production.json
 deploy/
+configs/
 
 # Symbolication related
 app.*.symbols

@@ -13,6 +13,14 @@
             ]
         },
         {
+            "name": "gms_app (production)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=configs/production.json"
+            ]
+        },
+        {
             "name": "gms_app (local)",
             "request": "launch",
             "type": "dart",
