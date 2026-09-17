@@ -269,6 +269,7 @@ class LocationSyncForegroundService : Service() {
             "ru.powerofpoint.gms_app.action.REPOST_LOCATION_SYNC_NOTIFICATION"
 
         fun start(context: Context) {
+            LocationSyncScheduler.enqueue(context)
             val intent = Intent(context, LocationSyncForegroundService::class.java)
             ContextCompat.startForegroundService(context, intent)
             LocationSyncTileService.requestUpdate(context)
@@ -276,6 +277,7 @@ class LocationSyncForegroundService : Service() {
 
         fun stop(context: Context) {
             LocationSyncPreferences(context).disable()
+            LocationSyncScheduler.cancel(context)
             context.stopService(Intent(context, LocationSyncForegroundService::class.java))
             LocationSyncTileService.requestUpdate(context)
         }
