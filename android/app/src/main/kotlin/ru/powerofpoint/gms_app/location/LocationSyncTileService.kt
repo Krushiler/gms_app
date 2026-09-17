@@ -42,13 +42,14 @@ class LocationSyncTileService : TileService() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         TileServiceCompat.startActivityAndCollapse(
-            this, PendingIntentActivityWrapper(
+            this,
+            PendingIntentActivityWrapper(
                 this,
                 0,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT,
-                false
-            )
+                false,
+            ),
         )
     }
 

@@ -16,7 +16,6 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -53,6 +52,11 @@ class LocationSyncForegroundService : Service() {
             return START_NOT_STICKY
         }
 
+        if (intent?.action == ACTION_REPOST_NOTIFICATION) {
+            startAsForeground()
+            return START_STICKY
+        }
+
         startAsForeground()
         startLocationUpdates()
         return START_STICKY
@@ -61,13 +65,8 @@ class LocationSyncForegroundService : Service() {
     override fun onDestroy() {
         stopLocationUpdates()
         serviceScope.cancel()
+        LocationSyncTileService.requestUpdate(this)
         super.onDestroy()
-    }
-
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        super.onTaskRemoved(rootIntent)
-        Log.d("Removed", "REMOVED")
-        startAsForeground()
     }
 
     @SuppressLint("InlinedApi")
@@ -237,24 +236,37 @@ class LocationSyncForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        return NotificationCompat.Builder(this, CHANNEL_ID).apply {
-            setContentTitle(getString(R.string.location_sync_notification_title))
-            setContentText(getString(R.string.location_sync_notification_text))
-            setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
-            setContentIntent(pendingIntent)
-            setOngoing(true)
-            setAutoCancel(false)
-            setOnlyAlertOnce(true)
-            setCategory(NotificationCompat.CATEGORY_SERVICE)
-            setPriority(NotificationCompat.PRIORITY_LOW)
-        }.build()
+        val repostIntent = Intent(this, LocationSyncForegroundService::class.java).apply {
+            action = ACTION_REPOST_NOTIFICATION
+        }
+        val deletePendingIntent = PendingIntent.getService(
+            this,
+            1,
+            repostIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(getString(R.string.location_sync_notification_title))
+            .setContentText(getString(R.string.location_sync_notification_text))
+            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setContentIntent(pendingIntent)
+            .setDeleteIntent(deletePendingIntent)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
     }
 
     companion object {
         private const val CHANNEL_ID = "location_sync"
         private const val NOTIFICATION_ID = 1001
         private const val SYNC_INTERVAL_MS = 15 * 60 * 1000L
+        const val ACTION_REPOST_NOTIFICATION =
+            "ru.powerofpoint.gms_app.action.REPOST_LOCATION_SYNC_NOTIFICATION"
 
         fun start(context: Context) {
             val intent = Intent(context, LocationSyncForegroundService::class.java)
