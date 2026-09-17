@@ -8,6 +8,7 @@ class AppVersionInterceptor extends Interceptor {
   });
 
   static const buildHeader = 'X-App-Build';
+  static const outdatedHeader = 'X-App-Outdated';
 
   final int buildNumber;
   final IsAppOutdatedStorage isAppOutdatedStorage;
@@ -19,18 +20,20 @@ class AppVersionInterceptor extends Interceptor {
   }
 
   @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    _markOutdatedIfNeeded(response.headers);
+    handler.next(response);
+  }
+
+  @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response?.statusCode == 426) {
-      final data = err.response?.data;
-      if (data is Map) {
-        final minBuild = data['min_build'];
-        if (minBuild is num && minBuild.toInt() > buildNumber) {
-          isAppOutdatedStorage.write(true);
-        }
-      } else {
-        isAppOutdatedStorage.write(true);
-      }
-    }
+    _markOutdatedIfNeeded(err.response?.headers);
     handler.next(err);
+  }
+
+  void _markOutdatedIfNeeded(Headers? headers) {
+    if (headers?.value(outdatedHeader)?.toLowerCase() == 'true') {
+      isAppOutdatedStorage.write(true);
+    }
   }
 }
