@@ -1,7 +1,11 @@
 package ru.powerofpoint.gms_app
 
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -9,6 +13,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import ru.powerofpoint.gms_app.location.LocationSyncForegroundService
 import ru.powerofpoint.gms_app.location.LocationSyncPreferences
+import ru.powerofpoint.gms_app.location.LocationSyncTileService
 
 class MainActivity : FlutterActivity() {
     private val channelName = "ru.powerofpoint.gms_app/platform"
@@ -44,6 +49,9 @@ class MainActivity : FlutterActivity() {
                         openBatteryOptimizationSettings()
                         result.success(null)
                     }
+                    "requestAddLocationTile" -> {
+                        requestAddLocationTile(result)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -63,6 +71,37 @@ class MainActivity : FlutterActivity() {
                     data = Uri.fromParts("package", packageName, null)
                 },
             )
+        }
+    }
+
+    private fun requestAddLocationTile(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            result.success(false)
+            return
+        }
+
+        val prefs = LocationSyncPreferences(this)
+        if (prefs.hasRequestedAddTile) {
+            result.success(false)
+            return
+        }
+
+        val statusBarManager = getSystemService(StatusBarManager::class.java)
+        if (statusBarManager == null) {
+            result.success(false)
+            return
+        }
+
+        prefs.hasRequestedAddTile = true
+        statusBarManager.requestAddTileService(
+            ComponentName(this, LocationSyncTileService::class.java),
+            getString(R.string.location_sync_tile_label),
+            Icon.createWithResource(this, R.drawable.ic_location_sync_tile),
+            mainExecutor,
+        ) { code ->
+            val added = code == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                code == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+            result.success(added)
         }
     }
 }

@@ -74,6 +74,7 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
   Future<void> _onAlwaysGranted() async {
     await _requestNotificationPermission();
     widget.onPermissionGrantedAlways();
+    await _suggestInstallTile();
     // await _maybePromptBatteryOptimization();
   }
 
@@ -82,6 +83,16 @@ class _LocationPermissionWatcherState extends State<LocationPermissionWatcher> {
     if (status.isGranted || status.isPermanentlyDenied) return;
 
     await Permission.notification.request();
+  }
+
+  Future<void> _suggestInstallTile() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android || !mounted) return;
+
+    try {
+      await getIt<MethodChannel>().invokeMethod<bool>('requestAddLocationTile');
+    } catch (_) {
+      // Unsupported on this device / OS version.
+    }
   }
 
   Future<void> _maybePromptBatteryOptimization() async {

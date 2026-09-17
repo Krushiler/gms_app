@@ -20,6 +20,10 @@ class LocationSyncPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_ENABLED, false)
         set(value) = prefs.edit { putBoolean(KEY_ENABLED, value) }
 
+    var hasRequestedAddTile: Boolean
+        get() = prefs.getBoolean(KEY_REQUESTED_ADD_TILE, false)
+        set(value) = prefs.edit { putBoolean(KEY_REQUESTED_ADD_TILE, value) }
+
     fun saveAndEnable(token: String, baseUrl: String) {
         prefs.edit {
             putString(KEY_TOKEN, token)
@@ -44,5 +48,6 @@ class LocationSyncPreferences(context: Context) {
         private const val KEY_TOKEN = "token"
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_ENABLED = "enabled"
+        private const val KEY_REQUESTED_ADD_TILE = "requested_add_tile"
     }
 }

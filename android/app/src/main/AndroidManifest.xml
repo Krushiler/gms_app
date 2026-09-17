@@ -47,6 +47,17 @@
             android:exported="false"
             android:foregroundServiceType="location|dataSync" />
 
+        <service
+            android:name=".location.LocationSyncTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_location_sync_tile"
+            android:label="@string/location_sync_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".location.BootCompletedReceiver"
             android:exported="true">

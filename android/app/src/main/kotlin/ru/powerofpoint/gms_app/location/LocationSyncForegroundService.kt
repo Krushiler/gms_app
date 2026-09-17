@@ -16,7 +16,9 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,17 +64,22 @@ class LocationSyncForegroundService : Service() {
         super.onDestroy()
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        Log.d("Removed", "REMOVED")
+        startAsForeground()
+    }
+
+    @SuppressLint("InlinedApi")
     private fun startAsForeground() {
         val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+        )
     }
 
     @SuppressLint("MissingPermission")
@@ -230,18 +237,18 @@ class LocationSyncForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.location_sync_notification_title))
-            .setContentText(getString(R.string.location_sync_notification_text))
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .setAutoCancel(false)
-            .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+        return NotificationCompat.Builder(this, CHANNEL_ID).apply {
+            setContentTitle(getString(R.string.location_sync_notification_title))
+            setContentText(getString(R.string.location_sync_notification_text))
+            setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            setContentIntent(pendingIntent)
+            setOngoing(true)
+            setAutoCancel(false)
+            setOnlyAlertOnce(true)
+            setCategory(NotificationCompat.CATEGORY_SERVICE)
+            setPriority(NotificationCompat.PRIORITY_LOW)
+        }.build()
     }
 
     companion object {
@@ -252,11 +259,13 @@ class LocationSyncForegroundService : Service() {
         fun start(context: Context) {
             val intent = Intent(context, LocationSyncForegroundService::class.java)
             ContextCompat.startForegroundService(context, intent)
+            LocationSyncTileService.requestUpdate(context)
         }
 
         fun stop(context: Context) {
             LocationSyncPreferences(context).disable()
             context.stopService(Intent(context, LocationSyncForegroundService::class.java))
+            LocationSyncTileService.requestUpdate(context)
         }
     }
 }
