@@ -79,6 +79,20 @@ class _LocationHistoryWidgetState extends State<LocationHistoryWidget> with Tick
     return nearest;
   }
 
+  Future<void> _openRangeSheet(LocationHistoryState state) async {
+    final result = await showModalBottomSheet<_HistoryRange>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => _HistoryRangeSheet(initialFrom: state.from, initialTo: state.to),
+    );
+    if (!mounted || result == null) return;
+    context.read<LocationHistoryBloc>().add(
+      LocationHistoryRangeChanged(from: result.from, to: result.to),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<LocationHistoryBloc, LocationHistoryState>(
@@ -100,7 +114,12 @@ class _LocationHistoryWidgetState extends State<LocationHistoryWidget> with Tick
             backgroundColor: AppColors.canvas,
             body: Column(
               children: [
-                _HistoryHeader(friend: state.friend),
+                _HistoryHeader(
+                  friend: state.friend,
+                  from: state.from,
+                  to: state.to,
+                  onRangeTap: () => _openRangeSheet(state),
+                ),
                 Expanded(
                   child: Stack(
                     children: [
@@ -225,15 +244,46 @@ List<LocationLogEntry> _displayPoints(List<LocationLogEntry> entries) {
   return sampled;
 }
 
+bool _isDefaultLastHour(DateTime from, DateTime? to) {
+  if (to != null) return false;
+  final expected = DateTime.now().subtract(const Duration(hours: 1));
+  return from.difference(expected).abs() < const Duration(minutes: 2);
+}
+
+String _formatRangeDateTime(DateTime value) => DateFormat.MMMd().add_Hm().format(value.toLocal());
+
+String _rangeChipLabel(BuildContext context, DateTime from, DateTime? to) {
+  final s = S.of(context);
+  if (_isDefaultLastHour(from, to)) return s.locationHistoryLastHour;
+  final fromLabel = _formatRangeDateTime(from);
+  if (to == null) return s.locationHistoryUntilNow(fromLabel);
+  return s.locationHistoryRangeLabel(fromLabel, _formatRangeDateTime(to));
+}
+
+class _HistoryRange {
+  final DateTime from;
+  final DateTime? to;
+
+  const _HistoryRange({required this.from, this.to});
+}
+
 class _HistoryHeader extends StatelessWidget {
   final User friend;
+  final DateTime from;
+  final DateTime? to;
+  final VoidCallback onRangeTap;
 
-  const _HistoryHeader({required this.friend});
+  const _HistoryHeader({
+    required this.friend,
+    required this.from,
+    required this.to,
+    required this.onRangeTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 8, 20, 12),
+      padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 8, 12, 12),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.hairline)),
@@ -256,17 +306,232 @@ class _HistoryHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
-                  S.of(context).locationHistory,
-                  style: GoogleFonts.inter(fontSize: 12, color: AppColors.muted),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 4),
+                InkWell(
+                  onTap: onRangeTap,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _rangeChipLabel(context, from, to),
+                            style: GoogleFonts.inter(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(Icons.expand_more_rounded, size: 16, color: AppColors.primary),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HistoryRangeSheet extends StatefulWidget {
+  final DateTime initialFrom;
+  final DateTime? initialTo;
+
+  const _HistoryRangeSheet({required this.initialFrom, required this.initialTo});
+
+  @override
+  State<_HistoryRangeSheet> createState() => _HistoryRangeSheetState();
+}
+
+class _HistoryRangeSheetState extends State<_HistoryRangeSheet> {
+  late DateTime _from = widget.initialFrom;
+  late DateTime? _to = widget.initialTo;
+  String? _error;
+
+  DateTime get _now => DateTime.now();
+  DateTime get _earliest => _now.subtract(const Duration(days: 7));
+
+  Future<DateTime?> _pickDateTime({required DateTime initial, required DateTime firstDate, required DateTime lastDate}) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(firstDate)
+          ? firstDate
+          : initial.isAfter(lastDate)
+          ? lastDate
+          : initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (date == null || !mounted) return null;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null || !mounted) return null;
+
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  }
+
+  Future<void> _pickFrom() async {
+    final lastDate = _to ?? _now;
+    final picked = await _pickDateTime(
+      initial: _from,
+      firstDate: _earliest,
+      lastDate: lastDate.isAfter(_now) ? _now : lastDate,
+    );
+    if (picked == null) return;
+    setState(() {
+      _from = picked;
+      _error = null;
+    });
+  }
+
+  Future<void> _pickTo() async {
+    final picked = await _pickDateTime(
+      initial: _to ?? _now,
+      firstDate: _from.isBefore(_earliest) ? _earliest : _from,
+      lastDate: _now,
+    );
+    if (picked == null) return;
+    setState(() {
+      _to = picked;
+      _error = null;
+    });
+  }
+
+  void _clearTo() {
+    setState(() {
+      _to = null;
+      _error = null;
+    });
+  }
+
+  void _apply() {
+    final s = S.of(context);
+    if (_from.isBefore(_earliest)) {
+      setState(() => _error = s.locationHistoryInvalidRange);
+      return;
+    }
+    if (_to != null && _from.isAfter(_to!)) {
+      setState(() => _error = s.locationHistoryInvalidRange);
+      return;
+    }
+    if (_to != null && _to!.isAfter(_now)) {
+      setState(() => _error = s.locationHistoryInvalidRange);
+      return;
+    }
+    Navigator.of(context).pop(_HistoryRange(from: _from, to: _to));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 12, 20, bottom + 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(color: AppColors.hairline, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            s.locationHistoryRangeTitle,
+            style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text),
+          ),
+          const SizedBox(height: 16),
+          _RangeField(
+            label: s.locationHistoryFrom,
+            value: _formatRangeDateTime(_from),
+            onTap: _pickFrom,
+          ),
+          const SizedBox(height: 12),
+          _RangeField(
+            label: s.locationHistoryTo,
+            value: _to == null ? s.locationHistoryToNow : _formatRangeDateTime(_to!),
+            onTap: _pickTo,
+            trailing: _to == null
+                ? null
+                : TextButton(onPressed: _clearTo, child: Text(s.locationHistoryClearTo)),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!, style: GoogleFonts.inter(fontSize: 13, color: Colors.red.shade700)),
+          ],
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _apply,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(s.locationHistoryApply, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RangeField extends StatelessWidget {
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  const _RangeField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Ink(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: GoogleFonts.inter(fontSize: 12, color: AppColors.muted)),
+                  const SizedBox(height: 4),
+                  Text(
+                    value,
+                    style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.text),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 4), trailing!],
+      ],
     );
   }
 }

@@ -1097,6 +1097,101 @@ class S {
     );
   }
 
+  /// `Last hour`
+  String get locationHistoryLastHour {
+    return Intl.message(
+      'Last hour',
+      name: 'locationHistoryLastHour',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `From`
+  String get locationHistoryFrom {
+    return Intl.message(
+      'From',
+      name: 'locationHistoryFrom',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `To`
+  String get locationHistoryTo {
+    return Intl.message('To', name: 'locationHistoryTo', desc: '', args: []);
+  }
+
+  /// `Now`
+  String get locationHistoryToNow {
+    return Intl.message(
+      'Now',
+      name: 'locationHistoryToNow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apply`
+  String get locationHistoryApply {
+    return Intl.message(
+      'Apply',
+      name: 'locationHistoryApply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear (now)`
+  String get locationHistoryClearTo {
+    return Intl.message(
+      'Clear (now)',
+      name: 'locationHistoryClearTo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `From must be before To`
+  String get locationHistoryInvalidRange {
+    return Intl.message(
+      'From must be before To',
+      name: 'locationHistoryInvalidRange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time range`
+  String get locationHistoryRangeTitle {
+    return Intl.message(
+      'Time range',
+      name: 'locationHistoryRangeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{from} – now`
+  String locationHistoryUntilNow(String from) {
+    return Intl.message(
+      '$from – now',
+      name: 'locationHistoryUntilNow',
+      desc: '',
+      args: [from],
+    );
+  }
+
+  /// `{from} – {to}`
+  String locationHistoryRangeLabel(String from, String to) {
+    return Intl.message(
+      '$from – $to',
+      name: 'locationHistoryRangeLabel',
+      desc: '',
+      args: [from, to],
+    );
+  }
+
   /// `Say hello to {name}`
   String sayHelloTo(String name) {
     return Intl.message(

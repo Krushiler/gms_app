@@ -28,5 +28,9 @@ abstract interface class FriendsRepository {
 
   Future<void> unshareLocation(int userId);
 
-  Future<List<LocationLogEntry>> getFriendLocationLog(int userId);
+  Future<List<LocationLogEntry>> getFriendLocationLog(
+    int userId, {
+    DateTime? from,
+    DateTime? to,
+  });
 }

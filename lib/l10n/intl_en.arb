@@ -197,6 +197,33 @@
   "navigate": "Navigate",
   "locationHistory": "Location history",
   "noLocationHistory": "No location history yet",
+  "locationHistoryLastHour": "Last hour",
+  "locationHistoryFrom": "From",
+  "locationHistoryTo": "To",
+  "locationHistoryToNow": "Now",
+  "locationHistoryApply": "Apply",
+  "locationHistoryClearTo": "Clear (now)",
+  "locationHistoryInvalidRange": "From must be before To",
+  "locationHistoryRangeTitle": "Time range",
+  "locationHistoryUntilNow": "{from} – now",
+  "@locationHistoryUntilNow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "locationHistoryRangeLabel": "{from} – {to}",
+  "@locationHistoryRangeLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "sayHelloTo": "Say hello to {name}",
   "@sayHelloTo": {
     "placeholders": {

@@ -197,6 +197,33 @@
   "navigate": "Маршрут",
   "locationHistory": "История геолокации",
   "noLocationHistory": "Истории геолокации пока нет",
+  "locationHistoryLastHour": "Последний час",
+  "locationHistoryFrom": "С",
+  "locationHistoryTo": "По",
+  "locationHistoryToNow": "Сейчас",
+  "locationHistoryApply": "Применить",
+  "locationHistoryClearTo": "Сбросить (сейчас)",
+  "locationHistoryInvalidRange": "Начало должно быть раньше конца",
+  "locationHistoryRangeTitle": "Период",
+  "locationHistoryUntilNow": "{from} – сейчас",
+  "@locationHistoryUntilNow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "locationHistoryRangeLabel": "{from} – {to}",
+  "@locationHistoryRangeLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "sayHelloTo": "Напишите {name}",
   "@sayHelloTo": {
     "placeholders": {

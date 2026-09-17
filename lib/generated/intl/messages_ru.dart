@@ -36,13 +36,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(hours) => "${hours} ч назад";
 
-  static String m7(minutes) => "${minutes} мин назад";
+  static String m7(from, to) => "${from} – ${to}";
 
-  static String m8(query) => "Друзья по запросу «${query}» не найдены";
+  static String m8(from) => "${from} – сейчас";
 
-  static String m9(name) => "Напишите ${name}";
+  static String m9(minutes) => "${minutes} мин назад";
 
-  static String m10(id) => "Пользователь ${id}";
+  static String m10(query) => "Друзья по запросу «${query}» не найдены";
+
+  static String m11(name) => "Напишите ${name}";
+
+  static String m12(id) => "Пользователь ${id}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -177,6 +181,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationHistory": MessageLookupByLibrary.simpleMessage(
       "История геолокации",
     ),
+    "locationHistoryApply": MessageLookupByLibrary.simpleMessage("Применить"),
+    "locationHistoryClearTo": MessageLookupByLibrary.simpleMessage(
+      "Сбросить (сейчас)",
+    ),
+    "locationHistoryFrom": MessageLookupByLibrary.simpleMessage("С"),
+    "locationHistoryInvalidRange": MessageLookupByLibrary.simpleMessage(
+      "Начало должно быть раньше конца",
+    ),
+    "locationHistoryLastHour": MessageLookupByLibrary.simpleMessage(
+      "Последний час",
+    ),
+    "locationHistoryRangeLabel": m7,
+    "locationHistoryRangeTitle": MessageLookupByLibrary.simpleMessage("Период"),
+    "locationHistoryTo": MessageLookupByLibrary.simpleMessage("По"),
+    "locationHistoryToNow": MessageLookupByLibrary.simpleMessage("Сейчас"),
+    "locationHistoryUntilNow": m8,
     "locationNeededBody": MessageLookupByLibrary.simpleMessage(
       "Разрешите доступ к геолокации, чтобы друзья могли найти вас, а вы — видеть их на карте.",
     ),
@@ -201,13 +221,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mapStyleStandard": MessageLookupByLibrary.simpleMessage("Стандарт"),
     "message": MessageLookupByLibrary.simpleMessage("Сообщение"),
     "messages": MessageLookupByLibrary.simpleMessage("Сообщения"),
-    "minutesAgo": m7,
+    "minutesAgo": m9,
     "myProfile": MessageLookupByLibrary.simpleMessage("Мой профиль"),
     "navFriends": MessageLookupByLibrary.simpleMessage("Друзья"),
     "navMap": MessageLookupByLibrary.simpleMessage("Карта"),
     "navProfile": MessageLookupByLibrary.simpleMessage("Профиль"),
     "navigate": MessageLookupByLibrary.simpleMessage("Маршрут"),
-    "noFriendsFound": m8,
+    "noFriendsFound": m10,
     "noFriendsYet": MessageLookupByLibrary.simpleMessage("Пока нет друзей"),
     "noIncomingRequests": MessageLookupByLibrary.simpleMessage(
       "Нет входящих запросов",
@@ -239,7 +259,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторить"),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
-    "sayHelloTo": m9,
+    "sayHelloTo": m11,
     "searchFriends": MessageLookupByLibrary.simpleMessage("Поиск друзей..."),
     "selectedFriends": MessageLookupByLibrary.simpleMessage("Выбранные друзья"),
     "selectedFriendsDesc": MessageLookupByLibrary.simpleMessage(
@@ -264,7 +284,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "temporarySharing": MessageLookupByLibrary.simpleMessage(
       "Временный доступ",
     ),
-    "userFallback": m10,
+    "userFallback": m12,
     "username": MessageLookupByLibrary.simpleMessage("Имя пользователя"),
     "usernameUpdated": MessageLookupByLibrary.simpleMessage("Имя обновлено"),
     "yourLocationIsHidden": MessageLookupByLibrary.simpleMessage(

@@ -83,8 +83,16 @@ class FriendsRepositoryImpl implements FriendsRepository {
   Stream<List<FriendLocation>> watchFriendsLocations() => _friendsLocationsStorage.stream;
 
   @override
-  Future<List<LocationLogEntry>> getFriendLocationLog(int userId) async {
-    return _gmsApi.getFriendLocationLog(userId);
+  Future<List<LocationLogEntry>> getFriendLocationLog(
+    int userId, {
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    return _gmsApi.getFriendLocationLog(
+      userId,
+      from: from?.toIso8601String(),
+      to: to?.toIso8601String(),
+    );
   }
 
   @override

@@ -33,7 +33,11 @@ abstract interface class GmsApi {
   Future<FriendLocation> getFriendLocation(@Path('userId') int userId);
 
   @GET('/users/friends/locations/{userId}/log')
-  Future<List<LocationLogEntry>> getFriendLocationLog(@Path('userId') int userId);
+  Future<List<LocationLogEntry>> getFriendLocationLog(
+    @Path('userId') int userId, {
+    @Query('from') String? from,
+    @Query('to') String? to,
+  });
 
   @GET('/users/friends')
   Future<List<User>> getFriends();

@@ -8,8 +8,15 @@ import 'package:gms_app/presentation/util/app_bloc.dart';
 class LocationHistoryBloc extends Bloc<LocationHistoryEvent, LocationHistoryState> with AppBloc {
   late final FriendsRepository _friendsRepository = inject();
 
-  LocationHistoryBloc({required User friend}) : super(LocationHistoryState(friend: friend)) {
+  LocationHistoryBloc({required User friend})
+      : super(
+          LocationHistoryState(
+            friend: friend,
+            from: DateTime.now().subtract(const Duration(hours: 1)),
+          ),
+        ) {
     on<LocationHistoryStarted>(_onStarted);
+    on<LocationHistoryRangeChanged>(_onRangeChanged);
     on<LocationHistoryPointSelected>(_onPointSelected);
     on<LocationHistoryLiveUpdated>(_onLiveUpdated);
 
@@ -20,9 +27,29 @@ class LocationHistoryBloc extends Bloc<LocationHistoryEvent, LocationHistoryStat
   }
 
   Future<void> _onStarted(LocationHistoryStarted event, Emitter<LocationHistoryState> emit) async {
+    await _loadLog(emit);
+  }
+
+  Future<void> _onRangeChanged(LocationHistoryRangeChanged event, Emitter<LocationHistoryState> emit) async {
+    emit(
+      state.copyWith(
+        from: event.from,
+        to: event.to,
+        clearTo: event.to == null,
+        clearSelectedEntry: true,
+      ),
+    );
+    await _loadLog(emit);
+  }
+
+  Future<void> _loadLog(Emitter<LocationHistoryState> emit) async {
     emit(state.copyWith(isLoading: true, clearError: true, clearSelectedEntry: true));
     try {
-      final entries = await _friendsRepository.getFriendLocationLog(state.friend.id);
+      final entries = await _friendsRepository.getFriendLocationLog(
+        state.friend.id,
+        from: state.from,
+        to: state.to,
+      );
       FriendLocation? live = state.liveLocation;
       try {
         live = await _friendsRepository.getFriendLocation(state.friend.id);
@@ -50,6 +77,13 @@ sealed class LocationHistoryEvent {}
 
 class LocationHistoryStarted extends LocationHistoryEvent {}
 
+class LocationHistoryRangeChanged extends LocationHistoryEvent {
+  final DateTime from;
+  final DateTime? to;
+
+  LocationHistoryRangeChanged({required this.from, this.to});
+}
+
 class LocationHistoryPointSelected extends LocationHistoryEvent {
   final LocationLogEntry? entry;
 
@@ -64,6 +98,8 @@ class LocationHistoryLiveUpdated extends LocationHistoryEvent {
 
 class LocationHistoryState {
   final User friend;
+  final DateTime from;
+  final DateTime? to;
   final bool isLoading;
   final List<LocationLogEntry> entries;
   final LocationLogEntry? selectedEntry;
@@ -72,6 +108,8 @@ class LocationHistoryState {
 
   const LocationHistoryState({
     required this.friend,
+    required this.from,
+    this.to,
     this.isLoading = true,
     this.entries = const [],
     this.selectedEntry,
@@ -79,7 +117,10 @@ class LocationHistoryState {
     this.error,
   });
 
+  bool get showLivePin => to == null;
+
   FriendLocation? get friendPin {
+    if (!showLivePin) return null;
     if (liveLocation != null) return liveLocation;
     if (entries.isEmpty) return null;
     final last = entries.last;
@@ -92,6 +133,9 @@ class LocationHistoryState {
   }
 
   LocationHistoryState copyWith({
+    DateTime? from,
+    DateTime? to,
+    bool clearTo = false,
     bool? isLoading,
     List<LocationLogEntry>? entries,
     LocationLogEntry? selectedEntry,
@@ -102,6 +146,8 @@ class LocationHistoryState {
   }) {
     return LocationHistoryState(
       friend: friend,
+      from: from ?? this.from,
+      to: clearTo ? null : to ?? this.to,
       isLoading: isLoading ?? this.isLoading,
       entries: entries ?? this.entries,
       selectedEntry: clearSelectedEntry ? null : selectedEntry ?? this.selectedEntry,

@@ -35,13 +35,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(hours) => "${hours}h ago";
 
-  static String m7(minutes) => "${minutes} min ago";
+  static String m7(from, to) => "${from} – ${to}";
 
-  static String m8(query) => "No friends found for \"${query}\"";
+  static String m8(from) => "${from} – now";
 
-  static String m9(name) => "Say hello to ${name}";
+  static String m9(minutes) => "${minutes} min ago";
 
-  static String m10(id) => "User ${id}";
+  static String m10(query) => "No friends found for \"${query}\"";
+
+  static String m11(name) => "Say hello to ${name}";
+
+  static String m12(id) => "User ${id}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -166,6 +170,24 @@ class MessageLookup extends MessageLookupByLibrary {
       "Location hidden from them",
     ),
     "locationHistory": MessageLookupByLibrary.simpleMessage("Location history"),
+    "locationHistoryApply": MessageLookupByLibrary.simpleMessage("Apply"),
+    "locationHistoryClearTo": MessageLookupByLibrary.simpleMessage(
+      "Clear (now)",
+    ),
+    "locationHistoryFrom": MessageLookupByLibrary.simpleMessage("From"),
+    "locationHistoryInvalidRange": MessageLookupByLibrary.simpleMessage(
+      "From must be before To",
+    ),
+    "locationHistoryLastHour": MessageLookupByLibrary.simpleMessage(
+      "Last hour",
+    ),
+    "locationHistoryRangeLabel": m7,
+    "locationHistoryRangeTitle": MessageLookupByLibrary.simpleMessage(
+      "Time range",
+    ),
+    "locationHistoryTo": MessageLookupByLibrary.simpleMessage("To"),
+    "locationHistoryToNow": MessageLookupByLibrary.simpleMessage("Now"),
+    "locationHistoryUntilNow": m8,
     "locationNeededBody": MessageLookupByLibrary.simpleMessage(
       "Allow location access so friends can find you and you can see them on the map.",
     ),
@@ -186,13 +208,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mapStyleStandard": MessageLookupByLibrary.simpleMessage("Standard"),
     "message": MessageLookupByLibrary.simpleMessage("Message"),
     "messages": MessageLookupByLibrary.simpleMessage("Messages"),
-    "minutesAgo": m7,
+    "minutesAgo": m9,
     "myProfile": MessageLookupByLibrary.simpleMessage("My Profile"),
     "navFriends": MessageLookupByLibrary.simpleMessage("Friends"),
     "navMap": MessageLookupByLibrary.simpleMessage("Map"),
     "navProfile": MessageLookupByLibrary.simpleMessage("Profile"),
     "navigate": MessageLookupByLibrary.simpleMessage("Navigate"),
-    "noFriendsFound": m8,
+    "noFriendsFound": m10,
     "noFriendsYet": MessageLookupByLibrary.simpleMessage("No friends yet"),
     "noIncomingRequests": MessageLookupByLibrary.simpleMessage(
       "No incoming requests",
@@ -218,7 +240,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "privacySettings": MessageLookupByLibrary.simpleMessage("Privacy Settings"),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
-    "sayHelloTo": m9,
+    "sayHelloTo": m11,
     "searchFriends": MessageLookupByLibrary.simpleMessage("Search friends..."),
     "selectedFriends": MessageLookupByLibrary.simpleMessage("Selected friends"),
     "selectedFriendsDesc": MessageLookupByLibrary.simpleMessage(
@@ -243,7 +265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "temporarySharing": MessageLookupByLibrary.simpleMessage(
       "Temporary sharing",
     ),
-    "userFallback": m10,
+    "userFallback": m12,
     "username": MessageLookupByLibrary.simpleMessage("Username"),
     "usernameUpdated": MessageLookupByLibrary.simpleMessage("Username updated"),
     "yourLocationIsHidden": MessageLookupByLibrary.simpleMessage(
