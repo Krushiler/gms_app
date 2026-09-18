@@ -83,27 +83,18 @@ class FriendsRepositoryImpl implements FriendsRepository {
   Stream<List<FriendLocation>> watchFriendsLocations() => _friendsLocationsStorage.stream;
 
   @override
-  Future<List<LocationLogEntry>> getFriendLocationLog(
-    int userId, {
-    DateTime? from,
-    DateTime? to,
-  }) async {
-    return _gmsApi.getFriendLocationLog(
-      userId,
-      from: from?.toIso8601String(),
-      to: to?.toIso8601String(),
-    );
+  Future<List<LocationLogEntry>> getFriendLocationLog(int userId, {DateTime? from, DateTime? to}) async {
+    return _gmsApi.getFriendLocationLog(userId, from: from?.toIso8601String(), to: to?.toIso8601String());
   }
 
   @override
   Stream<void> updateFriendsLocations() => _wsApi.watchEvents<FriendLocationUpdatedEvent>().map((event) async {
     try {
-      var currentLocation = _getFriendCachedLocation(event.userId);
+      final currentLocation = _getFriendCachedLocation(event.userId);
       if (currentLocation != null) {
-        currentLocation = currentLocation.copyWith(latitude: event.latitude, longitude: event.longitude);
-        _updateFriendLocation(currentLocation);
+        _updateFriendLocation(currentLocation.copyWith(latitude: event.latitude, longitude: event.longitude));
       } else {
-        await _gmsApi.getFriendLocation(event.userId);
+        await getFriendLocation(event.userId);
       }
     } catch (e, stackTrace) {
       debugPrintStack(label: 'updateFriendsLocations error: $e', stackTrace: stackTrace);
@@ -111,15 +102,11 @@ class FriendsRepositoryImpl implements FriendsRepository {
   });
 
   void _updateFriendLocation(FriendLocation location) {
-    final currentLocation = _friendsLocationsStorage.value.firstWhereOrNull(
-      (location) => location.user.id == location.user.id,
-    );
+    final existing = _friendsLocationsStorage.value.firstWhereOrNull((item) => item.user.id == location.user.id);
 
-    if (currentLocation != null) {
+    if (existing != null) {
       _friendsLocationsStorage.write(
-        _friendsLocationsStorage.value
-            .map((location) => location.user.id == currentLocation.user.id ? currentLocation : location)
-            .toList(),
+        _friendsLocationsStorage.value.map((item) => item.user.id == location.user.id ? location : item).toList(),
       );
     } else {
       _friendsLocationsStorage.write([..._friendsLocationsStorage.value, location]);

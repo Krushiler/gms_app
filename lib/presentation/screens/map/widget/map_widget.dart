@@ -36,7 +36,8 @@ class _MapWidgetState extends State<MapWidget> with WidgetsBindingObserver, Tick
   bool searchOpen = false;
   String searchText = '';
 
-  static const _standardTiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${app_config.Config.mapKey}';
+  static const _standardTiles =
+      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${app_config.Config.mapKey}';
   static const _satelliteTiles =
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?key=${app_config.Config.mapKey}';
 
@@ -206,7 +207,6 @@ class _MapWidgetState extends State<MapWidget> with WidgetsBindingObserver, Tick
                         searchController.clear();
                       });
                       mapController.move(LatLng(friend.latitude, friend.longitude), 16);
-                      _openFriendSheet(friend);
                     },
                   ),
                   Positioned(
